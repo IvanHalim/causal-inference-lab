@@ -1,0 +1,10 @@
+include app.py README.md LICENSE THIRD_PARTY_NOTICES.md VALIDATION_REPORT.md
+include requirements-tested.txt requirements-lock.txt
+recursive-include docs *.md *.png
+recursive-include notebooks *.ipynb
+recursive-include scripts *.py
+recursive-include tests *.py
+recursive-include examples *.csv *.md *.py
+recursive-include reports *.json *.csv *.html *.xml
+exclude outputs/*
+global-exclude __pycache__ *.py[cod]

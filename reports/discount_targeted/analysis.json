@@ -1,0 +1,196 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "n": 3000,
+    "treatment": "offered",
+    "outcome": "profit",
+    "covariates": [
+      "log_prior_spend",
+      "prior_visits",
+      "loyal",
+      "price_sensitive",
+      "channel"
+    ],
+    "unit_id": "customer_id",
+    "seed": 42,
+    "folds": 5,
+    "bootstrap": 199,
+    "clip": 0.02,
+    "assignment": "Estimated propensity",
+    "selected_data_sha256": "59b4b5d188b8d4ce17e9b7c359f5f34e80c8401327cddfd177ca91d1e006626c",
+    "balance_propensities": "Out-of-fold (the IPW point estimator uses a full-sample propensity fit)",
+    "causal_question": "Effect of assignment (1 vs 0) on the selected outcome per eligible unit.",
+    "simulation": {
+      "n": 3000,
+      "randomized": false,
+      "seed": 42,
+      "discount": 12.0,
+      "gross_margin": 0.4,
+      "contact_cost": 0.5,
+      "hidden_confounding": 0.0,
+      "overlap_strength": 1.0
+    },
+    "simulation_oracle_ate": -1.0243131854564875
+  },
+  "estimates": [
+    {
+      "method": "Unadjusted difference",
+      "estimate": 2.070207441088084,
+      "standard_error": 0.47299039646416335,
+      "ci_low": 1.142752507852585,
+      "ci_high": 2.9976623743235833,
+      "p_value": 1.2492681279471968e-05,
+      "n": 3000,
+      "estimand": "ATE under randomization",
+      "confidence_level": 0.95,
+      "warnings": [
+        "For observational assignment this is an association, not an adjusted causal effect."
+      ],
+      "details": {
+        "interval": "Welch t",
+        "degrees_of_freedom": 2732.6544427263634,
+        "n_control": 1328,
+        "n_treated": 1672
+      }
+    },
+    {
+      "method": "Outcome regression",
+      "estimate": -1.824051934318911,
+      "standard_error": 0.5176478607877496,
+      "ci_low": -2.7549946943847425,
+      "ci_high": -0.7574743635700668,
+      "p_value": null,
+      "n": 3000,
+      "estimand": "ATE",
+      "confidence_level": 0.95,
+      "warnings": [
+        "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+        "Outcome-model misspecification and extrapolation can bias standardization."
+      ],
+      "details": {
+        "learner": "linear",
+        "interval": "IID pairs percentile bootstrap with nuisance refit",
+        "bootstrap_repetitions": 199,
+        "bootstrap_redraws": 0,
+        "seed": 42
+      }
+    },
+    {
+      "method": "IPW (H\u00e1jek)",
+      "estimate": -1.9926930116779626,
+      "standard_error": 0.6238260419641785,
+      "ci_low": -3.0801445427928273,
+      "ci_high": -0.9012726187730834,
+      "p_value": null,
+      "n": 3000,
+      "estimand": "ATE",
+      "confidence_level": 0.95,
+      "warnings": [
+        "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+        "Limited overlap: inspect distributions and target population before interpreting the ATE."
+      ],
+      "details": {
+        "overlap": {
+          "propensity_min": 0.050463379311591096,
+          "propensity_max": 0.9778827604539054,
+          "clipped_fraction": 0.0,
+          "clip": 0.02,
+          "max_weight": 21.797541724017073,
+          "ess_control": 917.6489124821246,
+          "ess_treated": 1311.021896106764,
+          "warnings": [
+            "Limited overlap: inspect distributions and target population before interpreting the ATE."
+          ]
+        },
+        "known_propensity": false,
+        "interval": "IID pairs percentile bootstrap with nuisance refit",
+        "bootstrap_repetitions": 199,
+        "bootstrap_redraws": 0,
+        "seed": 42
+      }
+    },
+    {
+      "method": "Cross-fitted AIPW",
+      "estimate": -2.0000553220339565,
+      "standard_error": 0.6252409128992723,
+      "ci_low": -3.2255049929774753,
+      "ci_high": -0.774605651090438,
+      "p_value": 0.0013797431422651976,
+      "n": 3000,
+      "estimand": "ATE",
+      "confidence_level": 0.95,
+      "warnings": [
+        "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+        "Limited overlap: inspect distributions and target population before interpreting the ATE.",
+        "Asymptotic interval requires adequate nuisance convergence and overlap; cross-fitting is not a guarantee."
+      ],
+      "details": {
+        "interval": "Cross-fitted influence-score normal",
+        "folds": 5,
+        "learner": "linear",
+        "known_propensity": false,
+        "overlap": {
+          "propensity_min": 0.055046367278548905,
+          "propensity_max": 0.9762029945268581,
+          "clipped_fraction": 0.0,
+          "clip": 0.02,
+          "max_weight": 24.564171130523015,
+          "ess_control": 895.0581428687786,
+          "ess_treated": 1296.6587009934724,
+          "warnings": [
+            "Limited overlap: inspect distributions and target population before interpreting the ATE."
+          ]
+        }
+      }
+    }
+  ],
+  "overlap": {
+    "propensity_min": 0.055046367278548905,
+    "propensity_max": 0.9762029945268581,
+    "clipped_fraction": 0.0,
+    "clip": 0.02,
+    "max_weight": 24.564171130523015,
+    "ess_control": 895.0581428687786,
+    "ess_treated": 1296.6587009934724,
+    "warnings": [
+      "Limited overlap: inspect distributions and target population before interpreting the ATE."
+    ]
+  },
+  "balance": [
+    {
+      "feature": "log_prior_spend",
+      "smd_before": 0.7954619734272664,
+      "smd_after": -0.006906782256119794
+    },
+    {
+      "feature": "prior_visits",
+      "smd_before": -0.014827383280582595,
+      "smd_after": 0.007606389962187988
+    },
+    {
+      "feature": "loyal",
+      "smd_before": 0.37049815907339484,
+      "smd_after": 0.004281556021508494
+    },
+    {
+      "feature": "price_sensitive",
+      "smd_before": -0.21686776033382227,
+      "smd_after": 0.0028935248692293024
+    },
+    {
+      "feature": "channel_app",
+      "smd_before": 0.1353500329809097,
+      "smd_after": 0.026667942059985336
+    },
+    {
+      "feature": "channel_store",
+      "smd_before": -0.07544525283113497,
+      "smd_after": -0.013866561068602455
+    },
+    {
+      "feature": "channel_web",
+      "smd_before": -0.07677164942727607,
+      "smd_after": -0.015961938770546243
+    }
+  ]
+}

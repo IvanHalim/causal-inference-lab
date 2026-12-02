@@ -1,0 +1,220 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "n": 614,
+    "treatment": "treat",
+    "outcome": "re78",
+    "covariates": [
+      "age",
+      "educ",
+      "race",
+      "married",
+      "nodegree",
+      "re74",
+      "re75"
+    ],
+    "unit_id": "unit_id",
+    "seed": 42,
+    "folds": 5,
+    "bootstrap": 199,
+    "clip": 0.02,
+    "assignment": "Estimated propensity",
+    "selected_data_sha256": "fe7324ffa0442e8f1cb83767fb00ea78d83453c790bb6f217ef80a40a793b0f6",
+    "balance_propensities": "Out-of-fold (the IPW point estimator uses a full-sample propensity fit)",
+    "causal_question": "Effect of assignment (1 vs 0) on the selected outcome per eligible unit.",
+    "provenance": {
+      "name": "Lalonde NSW/PSID observational comparison",
+      "source_url": "https://vincentarelbundock.github.io/Rdatasets/csv/MatchIt/lalonde.csv",
+      "documentation_url": "https://kosukeimai.github.io/MatchIt/reference/lalonde.html",
+      "source_package": "MatchIt",
+      "source_package_license": "GPL (>=2)",
+      "retrieved_utc": "2026-12-02",
+      "sha256": "a49703ca0233ba0a27fa9cda959a38a07f6825def0f7743cf2380ce4e57dd3ef",
+      "expected_rows": 614,
+      "expected_treated": 185,
+      "expected_control": 429,
+      "note": "Experimental treated group combined with nonexperimental PSID controls; this is NOT a randomized treatment/control comparison. No ground-truth effect is asserted."
+    }
+  },
+  "estimates": [
+    {
+      "method": "Unadjusted difference",
+      "estimate": -635.0262120374209,
+      "standard_error": 677.1953724329144,
+      "ci_low": -1967.2444050609756,
+      "ci_high": 697.1919809861338,
+      "p_value": 0.3490766555566697,
+      "n": 614,
+      "estimand": "ATE under randomization",
+      "confidence_level": 0.95,
+      "warnings": [
+        "For observational assignment this is an association, not an adjusted causal effect."
+      ],
+      "details": {
+        "interval": "Welch t",
+        "degrees_of_freedom": 326.4122505266325,
+        "n_control": 429,
+        "n_treated": 185
+      }
+    },
+    {
+      "method": "Outcome regression",
+      "estimate": 1074.908541395416,
+      "standard_error": 1129.0335277129195,
+      "ci_low": -928.3554421612107,
+      "ci_high": 3434.8909815088455,
+      "p_value": null,
+      "n": 614,
+      "estimand": "ATE",
+      "confidence_level": 0.95,
+      "warnings": [
+        "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+        "Outcome-model misspecification and extrapolation can bias standardization."
+      ],
+      "details": {
+        "learner": "linear",
+        "interval": "IID pairs percentile bootstrap with nuisance refit",
+        "bootstrap_repetitions": 199,
+        "bootstrap_redraws": 0,
+        "seed": 42
+      }
+    },
+    {
+      "method": "IPW (H\u00e1jek)",
+      "estimate": 223.04759290653055,
+      "standard_error": 962.9692255797861,
+      "ci_low": -1405.3153358524378,
+      "ci_high": 2121.2952460807255,
+      "p_value": null,
+      "n": 614,
+      "estimand": "ATE",
+      "confidence_level": 0.95,
+      "warnings": [
+        "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+        "5.5% of propensities were clipped; clipping limits weights but can introduce bias.",
+        "Weighting loses more than half the effective sample size in at least one arm.",
+        "Limited overlap: inspect distributions and target population before interpreting the ATE."
+      ],
+      "details": {
+        "overlap": {
+          "propensity_min": 0.009229521163147132,
+          "propensity_max": 0.852129364389005,
+          "clipped_fraction": 0.05537459283387622,
+          "clip": 0.02,
+          "max_weight": 39.63716947109919,
+          "ess_control": 329.7028714082416,
+          "ess_treated": 58.8429933602823,
+          "warnings": [
+            "5.5% of propensities were clipped; clipping limits weights but can introduce bias.",
+            "Weighting loses more than half the effective sample size in at least one arm.",
+            "Limited overlap: inspect distributions and target population before interpreting the ATE."
+          ]
+        },
+        "known_propensity": false,
+        "interval": "IID pairs percentile bootstrap with nuisance refit",
+        "bootstrap_repetitions": 199,
+        "bootstrap_redraws": 0,
+        "seed": 42
+      }
+    },
+    {
+      "method": "Cross-fitted AIPW",
+      "estimate": 429.70984112252455,
+      "standard_error": 1049.6099427911734,
+      "ci_low": -1627.487844563322,
+      "ci_high": 2486.907526808371,
+      "p_value": 0.6822464678341343,
+      "n": 614,
+      "estimand": "ATE",
+      "confidence_level": 0.95,
+      "warnings": [
+        "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+        "6.8% of propensities were clipped; clipping limits weights but can introduce bias.",
+        "Weighting loses more than half the effective sample size in at least one arm.",
+        "Limited overlap: inspect distributions and target population before interpreting the ATE.",
+        "Asymptotic interval requires adequate nuisance convergence and overlap; cross-fitting is not a guarantee."
+      ],
+      "details": {
+        "interval": "Cross-fitted influence-score normal",
+        "folds": 5,
+        "learner": "linear",
+        "known_propensity": false,
+        "overlap": {
+          "propensity_min": 0.00883151973544812,
+          "propensity_max": 0.8356245734960681,
+          "clipped_fraction": 0.06840390879478828,
+          "clip": 0.02,
+          "max_weight": 42.20819438244779,
+          "ess_control": 318.74340581731656,
+          "ess_treated": 56.03803578077985,
+          "warnings": [
+            "6.8% of propensities were clipped; clipping limits weights but can introduce bias.",
+            "Weighting loses more than half the effective sample size in at least one arm.",
+            "Limited overlap: inspect distributions and target population before interpreting the ATE."
+          ]
+        }
+      }
+    }
+  ],
+  "overlap": {
+    "propensity_min": 0.00883151973544812,
+    "propensity_max": 0.8356245734960681,
+    "clipped_fraction": 0.06840390879478828,
+    "clip": 0.02,
+    "max_weight": 42.20819438244779,
+    "ess_control": 318.74340581731656,
+    "ess_treated": 56.03803578077985,
+    "warnings": [
+      "6.8% of propensities were clipped; clipping limits weights but can introduce bias.",
+      "Weighting loses more than half the effective sample size in at least one arm.",
+      "Limited overlap: inspect distributions and target population before interpreting the ATE."
+    ]
+  },
+  "balance": [
+    {
+      "feature": "age",
+      "smd_before": -0.24190362292609974,
+      "smd_after": -0.1733201550199976
+    },
+    {
+      "feature": "educ",
+      "smd_before": 0.04475508511087087,
+      "smd_after": 0.10882959540811621
+    },
+    {
+      "feature": "married",
+      "smd_before": -0.7194919624729043,
+      "smd_after": -0.18871747530385782
+    },
+    {
+      "feature": "nodegree",
+      "smd_before": 0.23504820466514967,
+      "smd_after": -0.09775191227287289
+    },
+    {
+      "feature": "re74",
+      "smd_before": -0.5957515910049503,
+      "smd_after": -0.2573330924425614
+    },
+    {
+      "feature": "re75",
+      "smd_before": -0.2870021087425329,
+      "smd_after": -0.13272684179503966
+    },
+    {
+      "feature": "race_black",
+      "smd_before": 1.6677188107185172,
+      "smd_after": 0.07932372418453865
+    },
+    {
+      "feature": "race_hispan",
+      "smd_before": -0.2769395965062943,
+      "smd_after": 0.010063753772563402
+    },
+    {
+      "feature": "race_white",
+      "smd_before": -1.4057382871557371,
+      "smd_after": -0.08435903587583239
+    }
+  ]
+}

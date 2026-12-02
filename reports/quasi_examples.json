@@ -1,0 +1,71 @@
+[
+  {
+    "method": "Difference in differences",
+    "estimate": 3.730012700892707,
+    "standard_error": 0.14616668329707108,
+    "ci_low": 3.4428299211380375,
+    "ci_high": 4.017195480647376,
+    "p_value": 2.4434181382300603e-92,
+    "n": 500,
+    "estimand": "ATT averaged over post periods",
+    "confidence_level": 0.95,
+    "warnings": [
+      "Requires parallel untreated trends, no anticipation, no spillovers, and a common adoption date.",
+      "Inference uses independent units. If treatment is assigned by region/store, use that cluster as the unit."
+    ],
+    "details": {
+      "interval": "Welch t on unit-level pre/post changes",
+      "degrees_of_freedom": 495.59220090551366,
+      "n_control": 249,
+      "n_treated": 251,
+      "pre_periods": 3,
+      "post_periods": 3
+    }
+  },
+  {
+    "method": "Pretrend placebo (last two pre periods)",
+    "estimate": -0.0034010981040752952,
+    "standard_error": 0.2463663870306806,
+    "ci_low": -0.4874477861877402,
+    "ci_high": 0.4806455899795896,
+    "p_value": 0.9889910542419863,
+    "n": 500,
+    "estimand": "Pretreatment differential change",
+    "confidence_level": 0.95,
+    "warnings": [
+      "Requires parallel untreated trends, no anticipation, no spillovers, and a common adoption date.",
+      "Inference uses independent units. If treatment is assigned by region/store, use that cluster as the unit.",
+      "A nonsignificant placebo does not establish parallel trends; it may have low power."
+    ],
+    "details": {
+      "interval": "Welch t on unit-level pre/post changes",
+      "degrees_of_freedom": 497.5597500004403,
+      "n_control": 249,
+      "n_treated": 251,
+      "pre_periods": 1,
+      "post_periods": 1
+    }
+  },
+  {
+    "method": "Sharp local linear RDD",
+    "estimate": 4.905437376834499,
+    "standard_error": 0.21062445115680115,
+    "ci_low": 4.4926210383036524,
+    "ci_high": 5.318253715365345,
+    "p_value": 5.6023451052552075e-120,
+    "n": 900,
+    "estimand": "Local treatment effect at cutoff",
+    "confidence_level": 0.95,
+    "warnings": [
+      "Requires continuity of untreated potential outcomes, no precise manipulation, and no other discontinuous intervention.",
+      "HC3 interval at a fixed bandwidth; no bias correction or automatic bandwidth selection. Compare bandwidths."
+    ],
+    "details": {
+      "interval": "Local WLS HC3 normal (not bias corrected)",
+      "bandwidth": 0.3,
+      "cutoff": 0.0,
+      "n_left": 457,
+      "n_right": 443
+    }
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "name": "Lalonde NSW/PSID observational comparison",
+  "source_url": "https://vincentarelbundock.github.io/Rdatasets/csv/MatchIt/lalonde.csv",
+  "documentation_url": "https://kosukeimai.github.io/MatchIt/reference/lalonde.html",
+  "source_package": "MatchIt",
+  "source_package_license": "GPL (>=2)",
+  "retrieved_utc": "2026-12-02",
+  "sha256": "a49703ca0233ba0a27fa9cda959a38a07f6825def0f7743cf2380ce4e57dd3ef",
+  "expected_rows": 614,
+  "expected_treated": 185,
+  "expected_control": 429,
+  "note": "Experimental treated group combined with nonexperimental PSID controls; this is NOT a randomized treatment/control comparison. No ground-truth effect is asserted."
+}

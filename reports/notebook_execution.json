@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "code_cells": 30,
+  "total_cells": 62,
+  "executed_code_cells": 30,
+  "errors": 0,
+  "elapsed_seconds": 26.09,
+  "python": "3.12.16",
+  "engine": "inprocess",
+  "transport": null,
+  "kernel_transport_verified": false
+}

@@ -1,0 +1,101 @@
+[
+  {
+    "method": "Held-out policy: none",
+    "estimate": 0.0,
+    "standard_error": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "p_value": 1.0,
+    "n": 2000,
+    "estimand": "Incremental outcome per eligible unit vs treat nobody",
+    "confidence_level": 0.95,
+    "warnings": [
+      "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+      "Interval is conditional on the trained policy; evaluation outcomes must not guide policy selection.",
+      "Capacity is calibrated on training data. New-population selection rates may differ."
+    ],
+    "details": {
+      "selected": 0,
+      "selection_rate": 0.0,
+      "training_capacity_target": 0.3,
+      "additional_cost": 0.0,
+      "interval": "Held-out doubly robust score normal",
+      "overlap": {
+        "propensity_min": 0.5,
+        "propensity_max": 0.5,
+        "clipped_fraction": 0.0,
+        "clip": 0.02,
+        "max_weight": 2.0,
+        "ess_control": 994.0,
+        "ess_treated": 1006.0,
+        "warnings": []
+      }
+    }
+  },
+  {
+    "method": "Held-out policy: all",
+    "estimate": -1.1697190544521534,
+    "standard_error": 0.5528282107824093,
+    "ci_low": -2.2532424372233932,
+    "ci_high": -0.08619567168091358,
+    "p_value": 0.03435487636495499,
+    "n": 2000,
+    "estimand": "Incremental outcome per eligible unit vs treat nobody",
+    "confidence_level": 0.95,
+    "warnings": [
+      "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+      "Interval is conditional on the trained policy; evaluation outcomes must not guide policy selection.",
+      "Capacity is calibrated on training data. New-population selection rates may differ."
+    ],
+    "details": {
+      "selected": 2000,
+      "selection_rate": 1.0,
+      "training_capacity_target": 0.3,
+      "additional_cost": 0.0,
+      "interval": "Held-out doubly robust score normal",
+      "overlap": {
+        "propensity_min": 0.5,
+        "propensity_max": 0.5,
+        "clipped_fraction": 0.0,
+        "clip": 0.02,
+        "max_weight": 2.0,
+        "ess_control": 994.0,
+        "ess_treated": 1006.0,
+        "warnings": []
+      }
+    }
+  },
+  {
+    "method": "Held-out policy: learned",
+    "estimate": 0.7027449490910158,
+    "standard_error": 0.3192839839906383,
+    "ci_low": 0.07695983962890152,
+    "ci_high": 1.32853005855313,
+    "p_value": 0.027735824215512912,
+    "n": 2000,
+    "estimand": "Incremental outcome per eligible unit vs treat nobody",
+    "confidence_level": 0.95,
+    "warnings": [
+      "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity.",
+      "Interval is conditional on the trained policy; evaluation outcomes must not guide policy selection.",
+      "Capacity is calibrated on training data. New-population selection rates may differ."
+    ],
+    "details": {
+      "selected": 636,
+      "selection_rate": 0.318,
+      "training_capacity_target": 0.3,
+      "additional_cost": 0.0,
+      "interval": "Held-out doubly robust score normal",
+      "overlap": {
+        "propensity_min": 0.5,
+        "propensity_max": 0.5,
+        "clipped_fraction": 0.0,
+        "clip": 0.02,
+        "max_weight": 2.0,
+        "ess_control": 994.0,
+        "ess_treated": 1006.0,
+        "warnings": []
+      }
+    }
+  }
+]
