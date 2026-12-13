@@ -61,6 +61,7 @@ from causal_inference_lab.plots import effect_plot, overlap_plot, balance_plot
 from causal_inference_lab.workflow import compare_methods, export_analysis
 from causal_inference_lab.datasets import load_lalonde
 from causal_inference_lab.evaluation import benchmark
+from causal_inference_lab.simulation import discount_references
 
 SEED = 42
 BOOTSTRAP = 199
@@ -113,7 +114,7 @@ There are two different oracle summaries: a realized finite-sample contrast `pro
 code("""
 oracle = rct.truth
 oracle_summary = pd.Series({
-    "Expected profit ATE": oracle.tau_profit.mean(),
+    "Sample mean expected profit effect": oracle.tau_profit.mean(),
     "Realized potential-outcome contrast": (oracle.profit1-oracle.profit0).mean(),
     "Expected conversion lift": oracle.tau_purchase.mean(),
     "Expected gross-sales lift": oracle.tau_gross_sales.mean(),
@@ -352,7 +353,7 @@ display(pd.Series({"AIPW": aipw_result.estimate, "SE": aipw_result.standard_erro
 md("""
 ### Compare methods on the same target
 
-The outcome models in this example are intentionally simple. The propensity model includes log prior spending because that is the functional form used for targeting in the simulation. Under hidden confounding, even this correctly specified observed-variable model will not identify the effect. The raw contrast is labeled an association for the targeted campaign.
+The outcome models in this example are intentionally simple. The propensity model includes log prior spending because that is the functional form used for targeting in the simulation. With latent selection, integrating a logistic assignment model over the hidden factor generally changes its functional form. Even perfect fits to the observed-data law can leave causal bias. The raw contrast is labeled an association for the targeted campaign.
 """)
 code("""
 results = [raw, g_result, ipw_result, aipw_result]
@@ -410,7 +411,7 @@ md("""
 
 Compare bias, root mean squared error, and interval coverage over independently generated datasets. Each repetition is one new sample. The table uses only 20 repetitions for an interactive walkthrough; the delivered benchmark report uses 30, and a serious calibration study should use many more.
 
-Coverage Monte Carlo error is itself nonzero. A small empirical result of 100% coverage is not evidence that the true coverage is exactly 100%. The oracle used here is the sample average conditional expected effect; the intervals use superpopulation-style inference. This is a diagnostic simulation, not a proof for arbitrary datasets.
+Coverage Monte Carlo error is itself nonzero. A small empirical result of 100% coverage is not evidence that the true coverage is exactly 100%. Here coverage compares each interval with one population profit ATE, integrated over the customer distribution by quadrature. The raw file also saves the expected effect for the generated customers and their realized paired effect. A companion notebook uses an analytic ATE across 300 repetitions per scenario.
 """)
 code("""
 mc_raw, mc_summary = benchmark(repetitions=20, n=1000, seed=200)
@@ -557,7 +558,7 @@ A significant pretrend placebo is a warning, but a nonsignificant one does not p
 md(r"""
 ## 15. Regression discontinuity: exploit an assignment cutoff
 
-Suppose eligibility changes sharply at a score threshold. If untreated potential outcomes are continuous around the threshold and customers cannot precisely manipulate assignment, compare nearby observations on either side.
+Suppose eligibility changes sharply at a score threshold. If both potential-outcome means are continuous around the threshold and customers cannot precisely manipulate assignment, compare nearby observations on either side.
 
 The estimator fits separate local linear slopes with triangular kernel weights inside a prespecified bandwidth. It estimates a **local effect at the cutoff**, not a population ATE. The HC3 interval accounts for heteroskedasticity in the local fit but is not robust bias-corrected inference; bandwidth bias remains a limitation.
 """)
@@ -592,8 +593,11 @@ analysis = compare_methods(study, bootstrap=BOOTSTRAP, seed=SEED)
 assert np.isclose(analysis.estimates[-1].estimate, aipw_result.estimate)
 analysis.metadata["simulation"] = targeted.config
 analysis.metadata["simulation_oracle_ate"] = truth
+analysis.metadata["reference_quantities"] = discount_references(targeted, "profit")
+analysis.metadata["population"] = "Simulated eligible customers in one campaign period"
 exported = export_analysis(analysis, study, OUTPUT / "discount", title="Discount effectiveness: targeted campaign", truth=truth)
 real_analysis.metadata["provenance"] = provenance
+real_analysis.metadata["population"] = "Combined NSW treated and nonexperimental PSID comparison sample"
 export_analysis(real_analysis, real_study, OUTPUT / "lalonde", title="Job training: observational NSW/PSID comparison")
 display(pd.DataFrame({"file": [p.name for p in sorted(exported.iterdir())],
                       "bytes": [p.stat().st_size for p in sorted(exported.iterdir())]}))
@@ -615,7 +619,7 @@ Write a short answer to each question before acting on results:
 
 **Exercises to extend the project:** change the discount cost; remove an observed confounder; replace linear outcomes with the forest option; compare several seeds; plan an appropriately sized frozen-policy experiment; introduce a differential pretrend; vary an RDD bandwidth. Keep hypothetical changes separate from the saved baseline results.
 
-This v1 does not implement instrumental variables, cluster-robust cross-sectional inference, sequential stopping, multiple-testing correction, missing-data imputation, continuous/multi-arm treatment, matching/ATT, staggered DiD, fuzzy RDD, or automated causal discovery. See `docs/METHODS.md` for exact formulas and boundaries.
+The lab does not implement instrumental variables, cluster-robust cross-sectional inference, sequential stopping, multiple-testing correction, missing-data imputation, continuous/multi-arm treatment, matching/ATT, staggered DiD, fuzzy RDD, or automated causal discovery. See `docs/METHODS.md` for formulas. Continue with `Decisions_and_Identification.ipynb` for the randomized retail case, controlled simulation, and hard-capacity policy.
 """)
 
 md("""
@@ -633,7 +637,7 @@ The package implementation and explanatory examples are original. Bundled real-d
 notebook = nbf.v4.new_notebook(cells=cells)
 notebook.metadata.update(kernelspec={"display_name": "Python 3", "language": "python", "name": "python3"},
                          language_info={"name": "python", "version": "3.12"},
-                         causal_inference_lab={"version": "1.0.0", "seed": 42})
+                         causal_inference_lab={"version": "1.1.0", "seed": 42})
 path = ROOT / "notebooks/Build_Causal_Inference_Lab_Step_by_Step.ipynb"
 nbf.write(notebook, path)
 print(f"Created {len(cells)} cells ({sum(c.cell_type == 'code' for c in cells)} code): {path}")

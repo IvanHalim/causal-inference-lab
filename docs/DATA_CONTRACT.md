@@ -51,3 +51,28 @@ The CSV is loaded with its SHA-256 check. Source, dates, row counts, and hash ar
 DiD requires one row per unit/time, a balanced panel, group membership fixed within a unit, at least one pre and post period, and a common intervention date. Every unit is collapsed to its mean-post minus mean-pre change; inference counts units, not rows. If a store is the assignment unit, use stores as units rather than treating customers within a store as independent.
 
 RDD accepts a numeric running score and a numeric outcome. When a treatment column is supplied, assignment must be exactly `score >= cutoff`. At least ten observations on either side with positive kernel weight are required. The user is responsible for the scientific continuity and manipulation assumptions.
+
+## Analysis contracts
+
+| Analysis | Intervention and outcome | Target and eligible population | Information at decision time | Identification and uncertainty |
+|---|---|---|---|---|
+| Synthetic randomized coupon | One offer vs none, one-period profit or secondary sales/conversion | Assignment ATE per eligible customer, including nonbuyers | Prior spending, visits, loyalty, price sensitivity, channel | Independent randomization at p=.5, well-defined offer, no spillovers. Welch, refit bootstrap, or AIPW sampling intervals |
+| Synthetic targeted coupon | Same offer, outcome and eligibility | ATE for the customer distribution | Same baseline variables | Exchangeability given baseline history and positivity. Latent selection violates the former. Sampling intervals omit hidden bias |
+| Controlled calibration | Binary intervention on continuous response | Population ATE of 1 for the specified covariate distribution | X | Known randomization or conditional exchangeability in the observed-confounding designs. Superpopulation intervals compared against fixed truth |
+| Lalonde | NSW participation vs comparison, 1978 earnings | ATE standardized to the combined sample's covariate mix | Historical demographics and pretreatment earnings | Conditional exchangeability, comparable outcomes and support between samples. Report sampling and weight sensitivity separately |
+| Hillstrom | Men's merchandise email vs no email, two-week spend | ITT ATE for recent customers represented by the experiment. Exploratory CATEs by baseline new-customer status | Recency, history, prior product purchases, geography, customer tenure and channel | Random assignment, stable email intervention and no interference. Customer Welch intervals or fold-adjusted AIPW. Margins and costs held fixed in scenarios |
+| T-learner and policy | Coupon assignment, total net contribution | Score estimates a conditional average effect. Policy target is expected incremental profit across **all** eligible arrivals relative to treating nobody | Only baseline features, plus peers' baseline scores for an arriving batch | As above for randomized or observational logging. Frozen-decision score intervals conditional on fit/selection, with independent batches for ranking |
+| Common-adoption DiD | Adoption vs continued nonadoption, panel outcome | ATT for adopting units averaged equally over post dates | Group, dates and pre-period trajectory | Parallel untreated changes, no anticipation, stable composition, no spillovers. Welch intervals on unit changes |
+| Sharp cutoff | Assignment at or above the running-score cutoff, local outcome | Difference of conditional potential-outcome means at the cutoff | Pretreatment score and assignment rule | Continuity of both means, no precise sorting or concurrent discontinuity. Local WLS HC3 normal interval conditional on bandwidth |
+
+For an upload, supply the eligibility and measurement window in the study protocol. A unique ID can detect row reuse. It cannot establish independence when assignment occurs by store or household. For observational profit, motivations affecting both offers and future purchases belong in the causal story even when the table lacks a measurement.
+
+### Three different simulation truths
+
+`population_discount_effect` integrates the offer effect over the customer-generating distribution. `sample_conditional_mean` averages conditional expectations given the realized baseline and latent factors. `realized_sample_effect` pairs both simulated outcomes for each actual row. A policy-specific reference uses its actual decisions and conditional effects given **deployable** features. Each reference has a different averaging operation.
+
+### Hillstrom preparation
+
+The source file has one observation per customer and no persistent customer ID. Preparation uses the row position of the pinned release as an internal key. The script validates the archive hash, arm sizes and missingness. It excludes the women's merchandise email arm by assignment, retains the source's category spellings and zero outcomes, and omits the spending-bin duplicate of historical spend. Visit, conversion and spend are measured after assignment. The adjusted fit uses seven baseline features and the 0.5 conditional design probability. The primary USD outcome has a long right tail. Group means include every eligible customer.
+
+Each aggregate cell stores n, sum and sum of squares for each metric. The six cells permit unadjusted contrasts, approximate sampling intervals and baseline-tenure subgroup contrasts offline. The row-level study also evaluates the five targeting rules under fixed margins and contact expense. It uses customer-row keys, baseline tenure for its predefined rule, known design probability and disjoint splits. Row-level regression and alternative segmentations require the pinned raw release. See [the data source and acquisition notes](../src/causal_inference_lab/data/README.md).

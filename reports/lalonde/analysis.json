@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "n": 614,
     "treatment": "treat",
     "outcome": "re78",
@@ -21,7 +21,10 @@
     "assignment": "Estimated propensity",
     "selected_data_sha256": "fe7324ffa0442e8f1cb83767fb00ea78d83453c790bb6f217ef80a40a793b0f6",
     "balance_propensities": "Out-of-fold (the IPW point estimator uses a full-sample propensity fit)",
-    "causal_question": "Effect of assignment (1 vs 0) on the selected outcome per eligible unit.",
+    "causal_question": "ATE of treat=1 versus 0 on re78 per eligible unit.",
+    "population": "Combined NSW treated and nonexperimental PSID comparison sample",
+    "identification": "Conditional exchangeability given the selected pretreatment variables, positivity, consistency and no interference.",
+    "uncertainty": "95% independent-unit sampling intervals. Residual confounding and extrapolation bias are outside these intervals.",
     "provenance": {
       "name": "Lalonde NSW/PSID observational comparison",
       "source_url": "https://vincentarelbundock.github.io/Rdatasets/csv/MatchIt/lalonde.csv",
@@ -43,12 +46,12 @@
       "standard_error": 677.1953724329144,
       "ci_low": -1967.2444050609756,
       "ci_high": 697.1919809861338,
-      "p_value": 0.3490766555566697,
+      "p_value": 0.34907665555666956,
       "n": 614,
-      "estimand": "ATE under randomization",
+      "estimand": "Marginal arm association",
       "confidence_level": 0.95,
       "warnings": [
-        "For observational assignment this is an association, not an adjusted causal effect."
+        "A raw arm contrast identifies the ATE under constant-probability randomization, consistency and no interference. Targeted assignment or randomization probabilities varying with X can change the arm composition."
       ],
       "details": {
         "interval": "Welch t",
@@ -59,10 +62,10 @@
     },
     {
       "method": "Outcome regression",
-      "estimate": 1074.908541395416,
+      "estimate": 1074.9085413954165,
       "standard_error": 1129.0335277129195,
-      "ci_low": -928.3554421612107,
-      "ci_high": 3434.8909815088455,
+      "ci_low": -928.3554421612106,
+      "ci_high": 3434.890981508847,
       "p_value": null,
       "n": 614,
       "estimand": "ATE",
@@ -82,9 +85,9 @@
     {
       "method": "IPW (H\u00e1jek)",
       "estimate": 223.04759290653055,
-      "standard_error": 962.9692255797861,
-      "ci_low": -1405.3153358524378,
-      "ci_high": 2121.2952460807255,
+      "standard_error": 962.9692255797863,
+      "ci_low": -1405.3153358524369,
+      "ci_high": 2121.2952460807273,
       "p_value": null,
       "n": 614,
       "estimand": "ATE",
@@ -97,13 +100,58 @@
       ],
       "details": {
         "overlap": {
-          "propensity_min": 0.009229521163147132,
-          "propensity_max": 0.852129364389005,
+          "propensity_min": 0.009229521163147066,
+          "propensity_max": 0.8521293643890052,
           "clipped_fraction": 0.05537459283387622,
           "clip": 0.02,
-          "max_weight": 39.63716947109919,
+          "max_weight": 39.63716947109924,
           "ess_control": 329.7028714082416,
-          "ess_treated": 58.8429933602823,
+          "ess_treated": 58.842993360282286,
+          "arms": {
+            "control": {
+              "n": 429,
+              "p05": 0.016794421131883903,
+              "median": 0.07651046728663996,
+              "p95": 0.705217613915822,
+              "top_1pct_weight_share": 0.03492727431842923,
+              "outside_other_arm_range": 57
+            },
+            "treated": {
+              "n": 185,
+              "p05": 0.09584050352017928,
+              "median": 0.6527296239963034,
+              "p95": 0.7784157062685771,
+              "top_1pct_weight_share": 0.11387213626976636,
+              "outside_other_arm_range": 8
+            }
+          },
+          "support_counts": [
+            {
+              "raw_propensity": "[0,.05]",
+              "control": 154,
+              "treated": 3
+            },
+            {
+              "raw_propensity": "(.05,.25]",
+              "control": 180,
+              "treated": 24
+            },
+            {
+              "raw_propensity": "(.25,.75]",
+              "control": 89,
+              "treated": 126
+            },
+            {
+              "raw_propensity": "(.75,.95]",
+              "control": 6,
+              "treated": 32
+            },
+            {
+              "raw_propensity": "(.95,1]",
+              "control": 0,
+              "treated": 0
+            }
+          ],
           "warnings": [
             "5.5% of propensities were clipped; clipping limits weights but can introduce bias.",
             "Weighting loses more than half the effective sample size in at least one arm.",
@@ -119,11 +167,11 @@
     },
     {
       "method": "Cross-fitted AIPW",
-      "estimate": 429.70984112252455,
-      "standard_error": 1049.6099427911734,
-      "ci_low": -1627.487844563322,
-      "ci_high": 2486.907526808371,
-      "p_value": 0.6822464678341343,
+      "estimate": 429.70984112251824,
+      "standard_error": 1049.609942791178,
+      "ci_low": -1627.4878445633367,
+      "ci_high": 2486.9075268083734,
+      "p_value": 0.68224646783414,
       "n": 614,
       "estimand": "ATE",
       "confidence_level": 0.95,
@@ -140,13 +188,58 @@
         "learner": "linear",
         "known_propensity": false,
         "overlap": {
-          "propensity_min": 0.00883151973544812,
-          "propensity_max": 0.8356245734960681,
+          "propensity_min": 0.008831519735448044,
+          "propensity_max": 0.8356245734960697,
           "clipped_fraction": 0.06840390879478828,
           "clip": 0.02,
-          "max_weight": 42.20819438244779,
-          "ess_control": 318.74340581731656,
-          "ess_treated": 56.03803578077985,
+          "max_weight": 42.20819438244814,
+          "ess_control": 318.74340581731644,
+          "ess_treated": 56.0380357807796,
+          "arms": {
+            "control": {
+              "n": 429,
+              "p05": 0.016104476057971124,
+              "median": 0.07519826828020958,
+              "p95": 0.7142021886040916,
+              "top_1pct_weight_share": 0.04002586934150045,
+              "outside_other_arm_range": 52
+            },
+            "treated": {
+              "n": 185,
+              "p05": 0.08418697645514675,
+              "median": 0.6596796508998628,
+              "p95": 0.7843444018513219,
+              "top_1pct_weight_share": 0.11937469967768674,
+              "outside_other_arm_range": 2
+            }
+          },
+          "support_counts": [
+            {
+              "raw_propensity": "[0,.05]",
+              "control": 149,
+              "treated": 3
+            },
+            {
+              "raw_propensity": "(.05,.25]",
+              "control": 186,
+              "treated": 26
+            },
+            {
+              "raw_propensity": "(.25,.75]",
+              "control": 80,
+              "treated": 124
+            },
+            {
+              "raw_propensity": "(.75,.95]",
+              "control": 14,
+              "treated": 32
+            },
+            {
+              "raw_propensity": "(.95,1]",
+              "control": 0,
+              "treated": 0
+            }
+          ],
           "warnings": [
             "6.8% of propensities were clipped; clipping limits weights but can introduce bias.",
             "Weighting loses more than half the effective sample size in at least one arm.",
@@ -157,19 +250,408 @@
     }
   ],
   "overlap": {
-    "propensity_min": 0.00883151973544812,
-    "propensity_max": 0.8356245734960681,
+    "propensity_min": 0.008831519735448044,
+    "propensity_max": 0.8356245734960697,
     "clipped_fraction": 0.06840390879478828,
     "clip": 0.02,
-    "max_weight": 42.20819438244779,
-    "ess_control": 318.74340581731656,
-    "ess_treated": 56.03803578077985,
+    "max_weight": 42.20819438244814,
+    "ess_control": 318.74340581731644,
+    "ess_treated": 56.0380357807796,
+    "arms": {
+      "control": {
+        "n": 429,
+        "p05": 0.016104476057971124,
+        "median": 0.07519826828020958,
+        "p95": 0.7142021886040916,
+        "top_1pct_weight_share": 0.04002586934150045,
+        "outside_other_arm_range": 52
+      },
+      "treated": {
+        "n": 185,
+        "p05": 0.08418697645514675,
+        "median": 0.6596796508998628,
+        "p95": 0.7843444018513219,
+        "top_1pct_weight_share": 0.11937469967768674,
+        "outside_other_arm_range": 2
+      }
+    },
+    "support_counts": [
+      {
+        "raw_propensity": "[0,.05]",
+        "control": 149,
+        "treated": 3
+      },
+      {
+        "raw_propensity": "(.05,.25]",
+        "control": 186,
+        "treated": 26
+      },
+      {
+        "raw_propensity": "(.25,.75]",
+        "control": 80,
+        "treated": 124
+      },
+      {
+        "raw_propensity": "(.75,.95]",
+        "control": 14,
+        "treated": 32
+      },
+      {
+        "raw_propensity": "(.95,1]",
+        "control": 0,
+        "treated": 0
+      }
+    ],
     "warnings": [
       "6.8% of propensities were clipped; clipping limits weights but can introduce bias.",
       "Weighting loses more than half the effective sample size in at least one arm.",
       "Limited overlap: inspect distributions and target population before interpreting the ATE."
     ]
   },
+  "weight_sensitivity": [
+    {
+      "operation": "clip",
+      "cutoff": 0.0,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": 430.00756931773105,
+      "oof_hajek": 213.3478149441853,
+      "changed_weights": 0,
+      "ess_control": 318.6449178438794,
+      "ess_treated": 56.0380357807796
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.0,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": 430.00756931773105,
+      "oof_hajek": 213.3478149441853,
+      "changed_weights": 0,
+      "ess_control": 318.6449178438794,
+      "ess_treated": 56.0380357807796
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.005,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": 430.00756931773105,
+      "oof_hajek": 213.3478149441853,
+      "changed_weights": 0,
+      "ess_control": 318.6449178438794,
+      "ess_treated": 56.0380357807796
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.005,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": 430.00756931773105,
+      "oof_hajek": 213.3478149441853,
+      "changed_weights": 0,
+      "ess_control": 318.6449178438794,
+      "ess_treated": 56.0380357807796
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.02,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": 429.70984112251824,
+      "oof_hajek": 211.26892136334754,
+      "changed_weights": 42,
+      "ess_control": 318.74340581731644,
+      "ess_treated": 56.0380357807796
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.02,
+      "retained": 572,
+      "treated": 185,
+      "control": 387,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": 771.788719579954,
+      "oof_hajek": 737.9638551399039,
+      "changed_weights": 0,
+      "ess_control": 286.84129048274394,
+      "ess_treated": 56.0380357807796
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.05,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": 818.2061444283424,
+      "oof_hajek": 437.13312170866357,
+      "changed_weights": 152,
+      "ess_control": 320.27280935387586,
+      "ess_treated": 73.04376201448649
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.05,
+      "retained": 462,
+      "treated": 182,
+      "control": 280,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": 1901.2370036729862,
+      "oof_hajek": 1771.8026304687664,
+      "changed_weights": 0,
+      "ess_control": 208.48837131624305,
+      "ess_treated": 81.88593135570423
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.1,
+      "retained": 614,
+      "treated": 185,
+      "control": 429,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": 960.0234040948519,
+      "oof_hajek": 441.9631826459663,
+      "changed_weights": 274,
+      "ess_control": 325.98150279750024,
+      "ess_treated": 94.6777081312025
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.1,
+      "retained": 340,
+      "treated": 172,
+      "control": 168,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": 1719.4879802672124,
+      "oof_hajek": 1743.8193345217078,
+      "changed_weights": 0,
+      "ess_control": 131.72226900134922,
+      "ess_treated": 105.09189911884813
+    }
+  ],
+  "hidden_bias": [
+    {
+      "unmeasured_imbalance": -0.2,
+      "outcome_effect": 0.0,
+      "assumed_bias": -0.0,
+      "adjusted_estimate": 429.70984112251824,
+      "adjusted_ci_low": -1627.4878445633367,
+      "adjusted_ci_high": 2486.9075268083734
+    },
+    {
+      "unmeasured_imbalance": -0.2,
+      "outcome_effect": 3735.3653960326506,
+      "assumed_bias": -747.0730792065301,
+      "adjusted_estimate": 1176.7829203290485,
+      "adjusted_ci_low": -880.4147653568066,
+      "adjusted_ci_high": 3233.9806060149035
+    },
+    {
+      "unmeasured_imbalance": -0.2,
+      "outcome_effect": 7470.730792065301,
+      "assumed_bias": -1494.1461584130602,
+      "adjusted_estimate": 1923.8559995355786,
+      "adjusted_ci_low": -133.34168615027647,
+      "adjusted_ci_high": 3981.0536852214336
+    },
+    {
+      "unmeasured_imbalance": 0.0,
+      "outcome_effect": 0.0,
+      "assumed_bias": 0.0,
+      "adjusted_estimate": 429.70984112251824,
+      "adjusted_ci_low": -1627.4878445633367,
+      "adjusted_ci_high": 2486.9075268083734
+    },
+    {
+      "unmeasured_imbalance": 0.0,
+      "outcome_effect": 3735.3653960326506,
+      "assumed_bias": 0.0,
+      "adjusted_estimate": 429.70984112251824,
+      "adjusted_ci_low": -1627.4878445633367,
+      "adjusted_ci_high": 2486.9075268083734
+    },
+    {
+      "unmeasured_imbalance": 0.0,
+      "outcome_effect": 7470.730792065301,
+      "assumed_bias": 0.0,
+      "adjusted_estimate": 429.70984112251824,
+      "adjusted_ci_low": -1627.4878445633367,
+      "adjusted_ci_high": 2486.9075268083734
+    },
+    {
+      "unmeasured_imbalance": 0.2,
+      "outcome_effect": 0.0,
+      "assumed_bias": 0.0,
+      "adjusted_estimate": 429.70984112251824,
+      "adjusted_ci_low": -1627.4878445633367,
+      "adjusted_ci_high": 2486.9075268083734
+    },
+    {
+      "unmeasured_imbalance": 0.2,
+      "outcome_effect": 3735.3653960326506,
+      "assumed_bias": 747.0730792065301,
+      "adjusted_estimate": -317.36323808401187,
+      "adjusted_ci_low": -2374.560923769867,
+      "adjusted_ci_high": 1739.8344476018433
+    },
+    {
+      "unmeasured_imbalance": 0.2,
+      "outcome_effect": 7470.730792065301,
+      "assumed_bias": 1494.1461584130602,
+      "adjusted_estimate": -1064.4363172905419,
+      "adjusted_ci_low": -3121.634002976397,
+      "adjusted_ci_high": 992.7613683953132
+    }
+  ],
+  "support_profile": [
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "age",
+      "mean_or_proportion": 29.343065693430656
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "educ",
+      "mean_or_proportion": 10.098540145985401
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "married",
+      "mean_or_proportion": 0.7043795620437956
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "nodegree",
+      "mean_or_proportion": 0.5474452554744526
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "re74",
+      "mean_or_proportion": 7341.7696255109495
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "re75",
+      "mean_or_proportion": 2856.579761167883
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "race_black",
+      "mean_or_proportion": 0.0
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "race_hispan",
+      "mean_or_proportion": 0.09124087591240876
+    },
+    {
+      "region": "below .10",
+      "control": 261,
+      "treated": 13,
+      "feature": "race_white",
+      "mean_or_proportion": 0.9087591240875912
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "age",
+      "mean_or_proportion": 25.76764705882353
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "educ",
+      "mean_or_proportion": 10.405882352941177
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "married",
+      "mean_or_proportion": 0.18235294117647058
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "nodegree",
+      "mean_or_proportion": 0.6970588235294117
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "re74",
+      "mean_or_proportion": 2313.7903419117647
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "re75",
+      "mean_or_proportion": 1643.6741311470587
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "race_black",
+      "mean_or_proportion": 0.7147058823529412
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "race_hispan",
+      "mean_or_proportion": 0.13823529411764707
+    },
+    {
+      "region": ".10 to .90",
+      "control": 168,
+      "treated": 172,
+      "feature": "race_white",
+      "mean_or_proportion": 0.14705882352941177
+    }
+  ],
   "balance": [
     {
       "feature": "age",
@@ -184,37 +666,37 @@
     {
       "feature": "married",
       "smd_before": -0.7194919624729043,
-      "smd_after": -0.18871747530385782
+      "smd_after": -0.1887174753038567
     },
     {
       "feature": "nodegree",
       "smd_before": 0.23504820466514967,
-      "smd_after": -0.09775191227287289
+      "smd_after": -0.09775191227287405
     },
     {
       "feature": "re74",
       "smd_before": -0.5957515910049503,
-      "smd_after": -0.2573330924425614
+      "smd_after": -0.25733309244256103
     },
     {
       "feature": "re75",
       "smd_before": -0.2870021087425329,
-      "smd_after": -0.13272684179503966
+      "smd_after": -0.1327268417950403
     },
     {
       "feature": "race_black",
       "smd_before": 1.6677188107185172,
-      "smd_after": 0.07932372418453865
+      "smd_after": 0.07932372418453851
     },
     {
       "feature": "race_hispan",
       "smd_before": -0.2769395965062943,
-      "smd_after": 0.010063753772563402
+      "smd_after": 0.010063753772562472
     },
     {
       "feature": "race_white",
       "smd_before": -1.4057382871557371,
-      "smd_after": -0.08435903587583239
+      "smd_after": -0.08435903587583156
     }
   ]
 }

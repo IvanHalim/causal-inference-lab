@@ -1,0 +1,283 @@
+{
+  "configuration": {
+    "n": 5000,
+    "randomized": true,
+    "seed": 42,
+    "discount": 12.0,
+    "gross_margin": 0.4,
+    "contact_cost": 0.5,
+    "hidden_confounding": 0.0,
+    "overlap_strength": 1.0
+  },
+  "evaluation": {
+    "seed": 42,
+    "split_stream": "SeedSequence([seed, 1])",
+    "n_train": 2500,
+    "n_validation": 1000,
+    "n_test": 1500,
+    "batch_size": 25,
+    "capacity": 0.3,
+    "learner": "forest",
+    "additional_cost": 0.0,
+    "known_propensity": true,
+    "clip": 0.02,
+    "overlap": {
+      "propensity_min": 0.5,
+      "propensity_max": 0.5,
+      "clipped_fraction": 0.0,
+      "clip": 0.02,
+      "max_weight": 2.0,
+      "ess_control": 722.0,
+      "ess_treated": 778.0,
+      "arms": {
+        "control": {
+          "n": 722,
+          "p05": 0.5,
+          "median": 0.5,
+          "p95": 0.5,
+          "top_1pct_weight_share": 0.0110803324099723,
+          "outside_other_arm_range": 0
+        },
+        "treated": {
+          "n": 778,
+          "p05": 0.5,
+          "median": 0.5,
+          "p95": 0.5,
+          "top_1pct_weight_share": 0.010282776349614395,
+          "outside_other_arm_range": 0
+        }
+      },
+      "support_counts": [
+        {
+          "raw_propensity": "[0,.05]",
+          "control": 0,
+          "treated": 0
+        },
+        {
+          "raw_propensity": "(.05,.25]",
+          "control": 0,
+          "treated": 0
+        },
+        {
+          "raw_propensity": "(.25,.75]",
+          "control": 722,
+          "treated": 778
+        },
+        {
+          "raw_propensity": "(.75,.95]",
+          "control": 0,
+          "treated": 0
+        },
+        {
+          "raw_propensity": "(.95,1]",
+          "control": 0,
+          "treated": 0
+        }
+      ],
+      "warnings": []
+    },
+    "confidence_level": 0.95,
+    "interval": "Pointwise intervals conditional on fitted models and validation selection. Independent arrival batches are the sampling units.",
+    "assumptions": "Consistency, no spillovers, positivity and independent customers. Observational scores require exchangeability given X and sufficiently accurate nuisance fits for inference."
+  },
+  "predefined_rule": "price_sensitive == 1",
+  "threshold_candidates": [
+    {
+      "training_fraction": 0.0,
+      "threshold": null,
+      "validation_value": 0.0,
+      "validation_reach": 0.0,
+      "selected": false
+    },
+    {
+      "training_fraction": 0.1,
+      "threshold": 3.6126322364259416,
+      "validation_value": 0.4025022773281903,
+      "validation_reach": 0.123,
+      "selected": true
+    },
+    {
+      "training_fraction": 0.3,
+      "threshold": 0.6153603460970198,
+      "validation_value": 0.3211887219572827,
+      "validation_reach": 0.309,
+      "selected": false
+    },
+    {
+      "training_fraction": 0.5,
+      "threshold": 0.0,
+      "validation_value": 0.2164789877468152,
+      "validation_reach": 0.367,
+      "selected": false
+    },
+    {
+      "training_fraction": 1.0,
+      "threshold": 0.0,
+      "validation_value": 0.2164789877468152,
+      "validation_reach": 0.367,
+      "selected": false
+    }
+  ],
+  "estimates": [
+    {
+      "method": "none",
+      "estimate": 0.0,
+      "standard_error": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_value": null,
+      "n": 1500,
+      "estimand": "Incremental outcome per eligible unit vs treat nobody",
+      "confidence_level": 0.95,
+      "warnings": [],
+      "details": {
+        "interval": "t interval across independent equal-size batch means",
+        "independent_batches": 60,
+        "batch_size": 25,
+        "selected": 0,
+        "selection_rate": 0.0
+      }
+    },
+    {
+      "method": "all",
+      "estimate": -1.614897334241435,
+      "standard_error": 0.5919030941303859,
+      "ci_low": -2.7992926898724817,
+      "ci_high": -0.4305019786103883,
+      "p_value": null,
+      "n": 1500,
+      "estimand": "Incremental outcome per eligible unit vs treat nobody",
+      "confidence_level": 0.95,
+      "warnings": [],
+      "details": {
+        "interval": "t interval across independent equal-size batch means",
+        "independent_batches": 60,
+        "batch_size": 25,
+        "selected": 1500,
+        "selection_rate": 1.0
+      }
+    },
+    {
+      "method": "predefined",
+      "estimate": 0.8694340643529207,
+      "standard_error": 0.4670100157284721,
+      "ci_low": -0.06505081864068085,
+      "ci_high": 1.8039189473465223,
+      "p_value": null,
+      "n": 1500,
+      "estimand": "Incremental outcome per eligible unit vs treat nobody",
+      "confidence_level": 0.95,
+      "warnings": [],
+      "details": {
+        "interval": "t interval across independent equal-size batch means",
+        "independent_batches": 60,
+        "batch_size": 25,
+        "selected": 760,
+        "selection_rate": 0.5066666666666667
+      }
+    },
+    {
+      "method": "learned",
+      "estimate": 0.3712402161323057,
+      "standard_error": 0.23467568801989505,
+      "ci_low": -0.09834475094518841,
+      "ci_high": 0.8408251832097997,
+      "p_value": null,
+      "n": 1500,
+      "estimand": "Incremental outcome per eligible unit vs treat nobody",
+      "confidence_level": 0.95,
+      "warnings": [],
+      "details": {
+        "interval": "t interval across independent equal-size batch means",
+        "independent_batches": 60,
+        "batch_size": 25,
+        "selected": 178,
+        "selection_rate": 0.11866666666666667
+      }
+    },
+    {
+      "method": "capacity",
+      "estimate": 0.30861887304751,
+      "standard_error": 0.3427161331930548,
+      "ci_low": -0.3771545254680755,
+      "ci_high": 0.9943922715630955,
+      "p_value": null,
+      "n": 1500,
+      "estimand": "Incremental outcome per eligible unit vs treat nobody",
+      "confidence_level": 0.95,
+      "warnings": [],
+      "details": {
+        "interval": "t interval across independent equal-size batch means",
+        "independent_batches": 60,
+        "batch_size": 25,
+        "selected": 415,
+        "selection_rate": 0.27666666666666667
+      }
+    }
+  ],
+  "paired_learned_minus_predefined": {
+    "method": "learned minus predefined",
+    "estimate": -0.4981938482206149,
+    "standard_error": 0.3511935045916908,
+    "ci_low": -1.2009304277232087,
+    "ci_high": 0.20454273128197892,
+    "p_value": null,
+    "n": 1500,
+    "estimand": "Paired incremental value of learned vs predefined per eligible unit",
+    "confidence_level": 0.95,
+    "warnings": [],
+    "details": {
+      "interval": "t interval across independent equal-size batch means",
+      "independent_batches": 60,
+      "batch_size": 25
+    }
+  },
+  "simulation_only": {
+    "held_out_reference": "Expected profit given test X, integrating latent U by 48-node Gaussian quadrature",
+    "policy_values": [
+      {
+        "policy": "none",
+        "expected_value": 0.0,
+        "oracle_value": 0.6647202330694673,
+        "regret": 0.6647202330694673,
+        "oracle_constraint": "unrestricted"
+      },
+      {
+        "policy": "all",
+        "expected_value": -0.8667806916942957,
+        "oracle_value": 0.6647202330694673,
+        "regret": 1.531500924763763,
+        "oracle_constraint": "unrestricted"
+      },
+      {
+        "policy": "predefined",
+        "expected_value": 0.6607926352355259,
+        "oracle_value": 0.6647202330694673,
+        "regret": 0.003927597833941365,
+        "oracle_constraint": "unrestricted"
+      },
+      {
+        "policy": "learned",
+        "expected_value": 0.20156903146851385,
+        "oracle_value": 0.6647202330694673,
+        "regret": 0.4631512016009534,
+        "oracle_constraint": "unrestricted"
+      },
+      {
+        "policy": "capacity",
+        "expected_value": 0.3358872238429484,
+        "oracle_value": 0.4547749237558576,
+        "regret": 0.1188876999129092,
+        "oracle_constraint": "batch capacity"
+      }
+    ],
+    "offer_to_everyone_sample_reference": {
+      "purchase_lift": 0.12576314722163984,
+      "gross_sales_lift": 10.089861179054774,
+      "margin_on_incremental_sales": 4.035944471621909,
+      "coupon_expense": 4.443961984499255,
+      "contact_expense": 0.5,
+      "profit_lift": -0.908017512877346
+    }
+  }
+}

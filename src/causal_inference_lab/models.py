@@ -60,5 +60,13 @@ def probabilities(e, n):
 
 
 def validate_clip(clip):
-    if not np.isfinite(clip) or not 0 < clip < 0.5:
-        raise ValueError("clip must be between 0 and 0.5.")
+    if not np.isfinite(clip) or not 0 <= clip < 0.5:
+        raise ValueError("clip must be in [0, 0.5).")
+
+
+def bounded_propensity(raw, clip):
+    validate_clip(clip)
+    e = np.clip(raw, clip, 1-clip)
+    if np.any((e <= 0) | (e >= 1)):
+        raise ValueError("Unclipped weights require probabilities strictly between 0 and 1.")
+    return e

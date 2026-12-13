@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from .models import probabilities, validate_clip
+from .models import bounded_propensity, validate_clip
 
 
 def effective_sample_size(weights):
@@ -19,7 +19,7 @@ def overlap_summary(a, propensity, *, clip=0.02):
     raw = np.asarray(propensity, dtype=float)
     if raw.shape != a.shape or not np.isfinite(raw).all() or np.any((raw < 0) | (raw > 1)):
         raise ValueError("Propensity must be finite, in [0,1], and match treatment rows.")
-    e = np.clip(raw, clip, 1-clip)
+    e = bounded_propensity(raw, clip)
     w = np.where(a == 1, 1/e, 1/(1-e))
     fraction = float(np.mean(raw != e))
     ess0, ess1 = effective_sample_size(w[a == 0]), effective_sample_size(w[a == 1])
@@ -30,9 +30,24 @@ def overlap_summary(a, propensity, *, clip=0.02):
         messages.append("Weighting loses more than half the effective sample size in at least one arm.")
     if raw.min() < 0.05 or raw.max() > 0.95:
         messages.append("Limited overlap: inspect distributions and target population before interpreting the ATE.")
+    arms = {}
+    for code, label in [(0, "control"), (1, "treated")]:
+        scores, weights = raw[a == code], w[a == code]
+        k = int(np.ceil(0.01*len(weights)))
+        arms[label] = {"n": len(weights), "p05": float(np.quantile(scores, 0.05)),
+                       "median": float(np.median(scores)), "p95": float(np.quantile(scores, 0.95)),
+                       "top_1pct_weight_share": float(np.sort(weights)[-k:].sum()/weights.sum()),
+                       "outside_other_arm_range": int(np.sum((scores < raw[a != code].min()) |
+                                                              (scores > raw[a != code].max())))}
+    # Endpoints belong to the outer bands. Show empty bands as well.
+    bands = pd.cut(raw, [0, 0.05, 0.25, 0.75, 0.95, 1], include_lowest=True,
+                   labels=["[0,.05]", "(.05,.25]", "(.25,.75]", "(.75,.95]", "(.95,1]"])
+    counts = pd.crosstab(bands, a, dropna=False).rename(columns={0: "control", 1: "treated"})
     return {"propensity_min": float(raw.min()), "propensity_max": float(raw.max()),
             "clipped_fraction": fraction, "clip": float(clip), "max_weight": float(w.max()),
-            "ess_control": ess0, "ess_treated": ess1, "warnings": messages}
+            "ess_control": ess0, "ess_treated": ess1, "arms": arms,
+            "support_counts": counts.rename_axis("raw_propensity").reset_index().to_dict("records"),
+            "warnings": messages}
 
 
 def balance_table(study, propensity=None, *, clip=0.02):
@@ -46,7 +61,7 @@ def balance_table(study, propensity=None, *, clip=0.02):
         weights = np.ones(study.n)
     else:
         overlap_summary(a, propensity, clip=clip)
-        e = np.clip(np.asarray(propensity), clip, 1-clip)
+        e = bounded_propensity(np.asarray(propensity), clip)
         weights = np.where(a == 1, 1/e, 1/(1-e))
     rows = []
     for name in x:
@@ -61,9 +76,27 @@ def balance_table(study, propensity=None, *, clip=0.02):
     return pd.DataFrame(rows)
 
 
+def support_profile(study, propensity):
+    """Pretreatment means and category proportions in raw-score tails and the middle region."""
+    raw = np.asarray(propensity, dtype=float)
+    if raw.shape != (study.n,) or not np.isfinite(raw).all() or np.any((raw < 0) | (raw > 1)):
+        raise ValueError("Supply one finite propensity in [0,1] per study row.")
+    features = pd.get_dummies(study.x, dtype=float)
+    rows = []
+    for region, keep in [("below .10", raw < .1), (".10 to .90", (raw >= .1) & (raw <= .9)),
+                         ("above .90", raw > .9)]:
+        if keep.any():
+            a = study.a[keep]
+            for name, mean in features.loc[keep].mean().items():
+                rows.append(dict(region=region, control=int(sum(a == 0)), treated=int(sum(a == 1)),
+                                 feature=name, mean_or_proportion=float(mean)))
+    return pd.DataFrame(rows)
+
+
 def bias_sensitivity(result, imbalances=(-0.2, 0, 0.2), outcome_effects=(0, 5, 10)):
     """Hypothetical additive bias: gamma * residual imbalance. NOT an identified correction."""
-    if not np.isfinite(list(imbalances)+list(outcome_effects)).all():
+    imbalances, outcome_effects = tuple(imbalances), tuple(outcome_effects)
+    if not np.isfinite(imbalances+outcome_effects).all():
         raise ValueError("Sensitivity inputs must be finite.")
     rows = []
     for d in imbalances:

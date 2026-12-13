@@ -13,3 +13,6 @@ Implementation and explanations are original. Mathematical definitions were chec
 - [Rdatasets CSV mirror](https://vincentarelbundock.github.io/Rdatasets/csv/MatchIt/lalonde.csv), retrieved 2026-12-02. The precise downloaded bytes are checksummed and bundled for offline reproducibility. [MatchIt license declaration](https://github.com/kosukeimai/MatchIt/blob/master/DESCRIPTION).
 
 No book text or external source code is bundled. The third-party dataset is described separately in `THIRD_PARTY_NOTICES.md`.
+
+- Kevin Hillstrom (2008). Assignment fractions, marketing treatments, recorded variables, recent-customer eligibility and the two-week follow-up for the retail study. [Original experiment](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html)
+- Scikit-uplift maintains a compressed mirror with a published integrity check. The archive SHA-256 and aggregate reconstruction are recorded alongside the package data. [Release](https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1) · [Loader](https://www.uplift-modeling.com/en/latest/_modules/sklift/datasets/datasets.html)

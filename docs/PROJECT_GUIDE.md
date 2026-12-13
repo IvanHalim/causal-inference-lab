@@ -44,6 +44,6 @@ The toolkit implements only parts of this brief. For example, customer-level inf
 - A pretrend placebo has limited power and cannot prove the DiD assumption.
 - A cutoff effect is local; it does not justify extrapolation to all customers.
 
-## Possible future versions
+## Further experiments
 
-Add cluster-randomized experiments and cluster-robust inference before applying this to store-level assignments; a genuine randomized campaign dataset with clear redistribution terms; design-based CUPED; ATT/matching with explicit target-population changes; prespecified subgroup inference and multiplicity; formal omitted-variable sensitivity; robust bias-corrected RDD; modern staggered-adoption DiD; and sequential methods with valid stopping guarantees. These are future work, not hidden partial implementations in v1.
+The companion notebook reconstructs an eight-customer population, checks an exact hidden-confounding limit and compares five targeting strategies. The Hillstrom study supplies a second randomized retail decision with measured spending. A new randomized frozen-policy trial would address how the rule performs prospectively. Cluster-assigned campaigns, nonconstant profit margins and competing simultaneous offers would each change the design or objective. See [the improvement report](../IMPROVEMENT_REPORT.md) for the validation record and remaining work.

@@ -19,3 +19,7 @@ https://kosukeimai.github.io/MatchIt/reference/lalonde.html.
 
 This project does not distribute third-party Python dependencies; they are
 installed from their own distributions and retain their respective licenses.
+
+## Hillstrom MineThatData email experiment
+
+Kevin Hillstrom published the randomized email study and variable dictionary in 2008. This distribution contains our aggregate counts, outcome moments and analysis of that public release. The acquisition script obtains the individual-level archive directly from the pinned scikit-uplift data release. The project makes no grant of rights over the source customer records. [Original study](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) · [Release mirror](https://github.com/maks-sh/scikit-uplift-data/releases/tag/hillstrom-v1)
