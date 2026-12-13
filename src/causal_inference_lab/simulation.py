@@ -3,8 +3,11 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from scipy.special import expit
+from scipy.stats import poisson
 
 FEATURES = ("log_prior_spend", "prior_visits", "loyal", "price_sensitive", "channel")
+EFFECT_COLUMNS = {"profit": "tau_profit", "purchased": "tau_purchase", "gross_sales": "tau_gross_sales",
+                  "net_revenue": "tau_net_revenue"}
 
 
 @dataclass
@@ -12,6 +15,53 @@ class Simulation:
     observed: pd.DataFrame
     truth: pd.DataFrame
     config: dict
+
+
+def _campaign_means(z, visits, loyal, sensitive, u, discount):
+    p0 = expit(-1.5 + 0.65*z + 0.5*loyal + 0.08*(visits-4) + 0.5*u)
+    uplift = (0.025 + 0.22*sensitive - 0.015*loyal) * (discount/12)
+    p1 = p0 + np.minimum(uplift, np.maximum(0, 0.96-p0))
+    basket = np.maximum(70 + 14*z + 6*loyal + 2*visits, 35)
+    return p0, p1, basket
+
+
+def discount_profit_cate(x, config, *, nodes=48):
+    """Simulation-only profit effect given deployable X, integrating latent motivation."""
+    u, weights = np.polynomial.hermite.hermgauss(nodes)
+    z, visits, loyal, sensitive = (x[c].to_numpy()[:, None] for c in FEATURES[:4])
+    p0, p1, basket = _campaign_means((z-4.2)/0.65, visits, loyal, sensitive,
+                                      np.sqrt(2)*u, config["discount"])
+    effect = config["gross_margin"]*basket*(p1-p0) - config["discount"]*p1 - config["contact_cost"]
+    return effect @ (weights/np.sqrt(np.pi))
+
+
+def population_discount_effect(config, outcome="profit", *, nodes=64):
+    """Numerical expectation over the default customer distribution, independent of assignment."""
+    if outcome not in EFFECT_COLUMNS:
+        raise ValueError("Unknown campaign outcome.")
+    roots, weights = np.polynomial.hermite.hermgauss(nodes)
+    normal = np.sqrt(2)*roots
+    visits = np.arange(int(poisson.ppf(1-1e-14, 4))+1)
+    mass = weights[:, None, None]*weights[None, :, None]*poisson.pmf(visits, 4)/np.pi
+    total = 0.0
+    for loyal, prob_loyal in [(0, 0.55), (1, 0.45)]:
+        for sensitive, prob_sensitive in [(0, 0.52), (1, 0.48)]:
+            p0, p1, basket = _campaign_means(normal[:, None, None], visits, loyal, sensitive,
+                                              normal[None, :, None], config["discount"])
+            gross = basket*(p1-p0)
+            coupon = config["discount"]*p1
+            effects = {"purchased": p1-p0, "gross_sales": gross, "net_revenue": gross-coupon,
+                       "profit": config["gross_margin"]*gross-coupon-config["contact_cost"]}
+            total += prob_loyal*prob_sensitive*np.sum(mass*effects[outcome])
+    return float(total)
+
+
+def discount_references(sim, outcome):
+    arms = {"purchased": "purchase", "gross_sales": "sales", "net_revenue": "revenue", "profit": "profit"}
+    base = arms[outcome]
+    return {"population_quadrature": population_discount_effect(sim.config, outcome),
+            "sample_conditional_mean": float(sim.truth[EFFECT_COLUMNS[outcome]].mean()),
+            "realized_sample_effect": float((sim.truth[base+"1"]-sim.truth[base+"0"]).mean())}
 
 
 def simulate_discount(n=4000, *, randomized=False, seed=42, discount=12.0,
@@ -37,13 +87,8 @@ def simulate_discount(n=4000, *, randomized=False, seed=42, discount=12.0,
     channel = rng.choice(["web", "app", "store"], n, p=[0.35, 0.45, 0.2])
     u = rng.normal(size=n)
     z = (log_spend-4.2)/0.65
-    p0 = expit(-1.5 + 0.65*z + 0.5*loyal + 0.08*(visits-4) + 0.5*u)
-    uplift = (0.025 + 0.22*sensitive - 0.015*loyal) * (discount/12)
-    # Never reduce purchase propensity when the baseline already exceeds the cap.
-    p1 = p0 + np.minimum(uplift, np.maximum(0, 0.96-p0))
-    expected_basket = 70 + 14*z + 6*loyal + 2*visits
+    p0, p1, expected_basket = _campaign_means(z, visits, loyal, sensitive, u, discount)
     # Bounded symmetric noise has mean 1 and keeps every basket above the max coupon.
-    expected_basket = np.maximum(expected_basket, 35)
     basket = expected_basket * (1 + 0.1*np.tanh(rng.normal(size=n)))
     assignment_logit = overlap_strength*(0.9*z + 0.8*loyal - 0.5*sensitive + 0.3*(channel == "app"))
     e = np.full(n, 0.5) if randomized else expit(assignment_logit + hidden_confounding*u)
@@ -63,10 +108,12 @@ def simulate_discount(n=4000, *, randomized=False, seed=42, discount=12.0,
                          "net_revenue": choose(sales0, sales1-discount*buy1),
                          "profit": choose(profit0, profit1)})
     truth = pd.DataFrame({"propensity": e, "purchase0": buy0, "purchase1": buy1,
+                          "sales0": sales0, "sales1": sales1, "revenue0": sales0, "revenue1": sales1-discount*buy1,
                           "profit0": profit0, "profit1": profit1,
                           "expected_profit0": expected0, "expected_profit1": expected1,
                           "tau_profit": expected1-expected0,
                           "tau_purchase": p1-p0, "tau_gross_sales": expected_basket*(p1-p0),
+                          "tau_net_revenue": expected_basket*(p1-p0)-discount*p1,
                           "hidden_motivation": u})
     return Simulation(data, truth, dict(n=n, randomized=randomized, seed=seed, discount=discount,
                         gross_margin=gross_margin, contact_cost=contact_cost,

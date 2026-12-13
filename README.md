@@ -1,147 +1,97 @@
 # Causal Inference Lab
 
-**Did an intervention change outcomes, for whom, and was it worth its cost?**
+A coupon can increase purchases and still lose money. This Python lab follows the decision from assignment to outcomes, contribution profit, and the value of a targeting rule on new customers. The same estimators work with other binary treatments and numeric outcomes.
 
-A Python learning project and local analysis workbench. Discount effectiveness is the main end-to-end case: an offer can raise conversion and sales while reducing profit. The lab compares randomized evidence with observational adjustment, shows failure cases, and evaluates a frozen targeting policy on held-out customers.
+![Profit estimates in the targeted campaign](docs/discount_comparison.png)
 
-![Method comparison](docs/discount_comparison.png)
+## Start locally
 
-## Start here
-
-Python **3.10+** is required; the delivered version was validated on Python 3.12. Unzip the entire project first. Run commands from the folder containing this README and `pyproject.toml`.
+Use Python 3.10 or newer. The recorded validation used Python 3.12.16. Extract the full project, open a terminal in the directory containing this README, and create an environment.
 
 ```bash
 python -m venv .venv
-```
-
-Activate on Windows PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-Or on macOS/Linux:
-
-```bash
 source .venv/bin/activate
-```
-
-Install the package and the notebook, dashboard, and test dependencies:
-
-```bash
-python -m pip install --upgrade pip
 python -m pip install -e ".[learn,app,dev]"
 ```
 
-If PowerShell blocks activation, use `.venv\Scripts\python.exe` instead of `python` in the remaining commands. You do not need to change machine-wide execution policy.
+On Windows PowerShell activate with `.venv\Scripts\Activate.ps1` or use `.venv\Scripts\python.exe` directly. The package, notebooks, application, and bundled cases work offline after installation. Fetching the original email experiment is optional.
 
-### Learn step by step
+| To explore | Open or run |
+|---|---|
+| Build up the estimators, bootstrap, cross-fitting, DiD and cutoff designs | [Step-by-step notebook](notebooks/Build_Causal_Inference_Lab_Step_by_Step.ipynb) |
+| Work an eight-person example, diagnose hidden confounding, assess hard capacity, and price an email experiment | [Decisions and identification notebook](notebooks/Decisions_and_Identification.ipynb) |
+| Start JupyterLab | `python -m jupyterlab notebooks` |
+| Use the interactive campaign, randomized email, job-training or CSV workflow | `python -m streamlit run app.py` |
+| Inspect a completed analysis without Python | [Offline targeted campaign report](reports/discount_targeted/report.html) |
+| Inspect executed runs, conclusions and validation commands | [Improvement report](IMPROVEMENT_REPORT.md) |
 
-```bash
-python -m jupyterlab notebooks/Build_Causal_Inference_Lab_Step_by_Step.ipynb
-```
+## From an effect to a decision
 
-The notebook includes saved execution outputs and plots. It derives the estimators, checks manual calculations against package functions, compares methods, exposes failure cases, evaluates targeting, and works through real data and quasi-experiments. It uses the package in this ZIP; it is not a standalone notebook detached from the project.
+* **Choose the contrast.** For the campaign, treatment is assignment to one coupon offer. The primary target is the average change in one-period contribution profit across all eligible customers. Purchase and redemption are downstream. Customers who spend zero still count.
+* **Use the assignment design.** A constant-probability experiment supports a treated-minus-control contrast. For targeted assignment, choose pretreatment causes of assignment and outcome. The package implements standardization, normalized IPW and cross-fitted AIPW. Each relies on overlap and assumptions about what was measured.
+* **Account for each expense once.** Contribution equals gross margin times list-price sales, less redeemed discounts and per-offer contact cost. In the 5,000-customer simulation, the expected sales gain contributed 4.04 units of margin per eligible customer. The coupon cost 4.44 and contact cost 0.50, for a profit change of −0.91.
+* **Evaluate the rule you would deploy.** Fit the profit model on training customers, select a threshold on validation customers, then compare five fixed strategies on the same test customers. A separate hard-capacity rule limits contacts within each batch. The randomized example gives the learned rule +0.37 profit units per eligible customer, with a 95% interval from −0.10 to +0.84. The predefined price-sensitivity rule gives +0.87 [−0.07, 1.80]. The paired difference is inconclusive. [Policy results](reports/policy_randomized.json)
 
-### Open the dashboard
-
-```bash
-python -m streamlit run app.py
-```
-
-Open the local URL printed by Streamlit. Explore synthetic campaigns, the real benchmark, or your own CSV; compare methods; inspect overlap; plan experiments; evaluate targeting; export JSON and self-contained HTML reports. Calculations run locally. No API keys, external model downloads, or network access are needed after installation.
-
-For a zero-install preview, open **`reports/discount_targeted/report.html`** in your browser. This is a saved report, not the interactive dashboard.
-
-### Reproduce an analysis
+### Run an analysis
 
 ```bash
 python -m causal_inference_lab demo --out outputs/discount --seed 42 --n 3000
 python -m causal_inference_lab demo --randomized --out outputs/randomized
 python -m causal_inference_lab lalonde --out outputs/lalonde
+python -m causal_inference_lab hillstrom --out outputs/hillstrom
+python examples/analyze_campaign.py
 ```
 
-These commands generate a report, estimates, balance diagnostics, and JSON reproduction metadata. The demo additionally exports observed data and a separate oracle file. Never use the oracle file as modeling input.
-
-## What is implemented
-
-| Area | Working implementation |
-|---|---|
-| Study design | Potential outcomes, explicit estimand and column roles, pre/post-treatment guidance, continuous and binary sample-size planning |
-| Randomized evidence | Intention-to-treat mean differences, Welch intervals, known assignment probabilities, sample-ratio mismatch check |
-| Observational effects | Outcome standardization, normalized IPW, cross-fitted AIPW; numeric and categorical covariates |
-| Uncertainty | Pairs bootstrap with full nuisance refitting for standardization and IPW; influence-score intervals for AIPW |
-| Diagnostics | Propensity distributions, clipping disclosure, weighted effective sample sizes, before/after standardized balance |
-| Sensitivity | Clipping comparison, hypothetical hidden-bias scenarios, simulated hidden confounding and overlap failures |
-| Heterogeneity and targeting | Linear/forest T-learners, frozen training threshold, independent held-out doubly robust policy evaluation |
-| Quasi-experiments | Common-adoption balanced-panel DiD; pretrend placebo; sharp local-linear RDD with triangular weights and HC3 intervals |
-| Real data | Bundled, checksummed Lalonde NSW/PSID observational comparison and documented provenance |
-| Reproducibility | Seeded simulations, Monte Carlo benchmark, tested source package, executed notebook, CLI, dashboard, offline reports |
-
-## A minimal Python example
+The first three commands write HTML, JSON, estimates, balance, and clipping/trimming sensitivity. The simulated reports distinguish the population reference, the expected effect for the sampled customers, and the realized paired effect. The separate oracle CSV is for scoring simulations. Hillstrom recomputes the randomized contrasts from verified arm-level sufficient statistics and exports a fixed-margin profit scenario.
 
 ```python
-from causal_inference_lab import Study, FEATURES, simulate_discount, aipw
+from causal_inference_lab import FEATURES, Study, aipw, policy_experiment, simulate_discount
 
-simulation = simulate_discount(n=4000, randomized=True, seed=42)
-study = Study(simulation.observed, "offered", "profit", FEATURES, "customer_id")
-result = aipw(study, known_propensity=0.5)
-print(result.estimate, (result.ci_low, result.ci_high))
+sim = simulate_discount(n=5000, randomized=True, seed=42)
+study = Study(sim.observed, "offered", "profit", FEATURES, "customer_id")
+effect = aipw(study, known_propensity=0.5)
+policies = policy_experiment(study, lambda x: x.price_sensitive == 1,
+                             known_propensity=0.5, max_fraction=0.3, seed=42)
+print(effect.estimate, effect.ci_low, effect.ci_high)
+print(policies.learned_minus_rule.to_dict())
 ```
 
-For observational data, omit `known_propensity`; the propensity is estimated from the selected pretreatment covariates. Specifying `0.5` does not make a dataset randomized.
-
-## Use your own CSV
+For a CSV, select the roles and outcome window explicitly. Use the actual assignment probability for a randomized design. Omit it for the observational workflow. The Python API accepts row-aligned design probabilities for designs that vary assignment with baseline characteristics.
 
 ```bash
-python -m causal_inference_lab analyze campaign.csv --treatment offered --outcome profit --covariates prior_spend prior_visits channel --unit-id customer_id --out outputs/my_campaign
+python -m causal_inference_lab analyze examples/discount_campaign.csv --treatment offered --outcome profit --covariates log_prior_spend prior_visits loyal price_sensitive channel --unit-id customer_id --known-propensity 0.5 --out outputs/import_example
 ```
 
-One row must represent one independent assignment unit; treatment must be numeric 0/1; outcome must be finite numeric; categories must be strings; selected columns cannot contain missing values. Supply `--known-propensity 0.5` only when that was the actual constant assignment probability. The Python API also accepts row-specific known probabilities; the guided CLI/UI support constant probabilities.
+### Two historical datasets
 
-Include eligible nonbuyers with zero purchase outcome. Use assignment to an offer, rather than redemption, as the treatment for intention-to-treat analysis. For **total effects**, do not adjust for purchase, redemption, or post-offer engagement. See [the data contract](docs/DATA_CONTRACT.md).
+**Hillstrom retail experiment.** The source assigned 64,000 recent buyers to three email arms. The lab's primary contrast compares men's merchandise email with no email among 42,613 customers. Two-week spend rose by $0.770 [0.485, 1.055] per assigned customer. Any profit estimate requires supplied economics. The compact included moments reproduce the unadjusted contrasts offline. The acquisition script verifies the public release, rebuilds the moments from individual rows, checks them against the raw analysis, fits adjusted AIPW, and evaluates the five policies on an untouched test split at stated margins and costs. [Experiment description](https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html) · [Raw-row analysis evidence](reports/hillstrom/row_analysis.json)
 
-## Validation and reproducibility
+```bash
+python scripts/prepare_hillstrom.py --download --out outputs/hillstrom-prepared
+# For an existing copy of the pinned release
+python scripts/prepare_hillstrom.py --raw path/to/hillstorm_no_indices.csv.gz --out outputs/hillstrom-prepared
+```
+
+**Lalonde observational comparison.** The bundled 185 NSW treated participants and 429 nonexperimental PSID controls have different baseline characteristics. Treatment participation and earnings may share unrecorded causes. Only three treated people fall in the lowest propensity band alongside 149 controls. The ATE of the combined sample is unknown. [Dataset provenance](src/causal_inference_lab/data/lalonde_provenance.json) · [Support analysis](reports/lalonde/report.html)
+
+## Reproduce the evidence
 
 ```bash
 python -m pytest -q
 python scripts/execute_notebook.py
-python scripts/run_benchmarks.py --repetitions 30 --n 1200 --out outputs/benchmarks
 python scripts/reproduce_reports.py --out outputs/reproduced
+python scripts/run_benchmarks.py --repetitions 30 --n 1200 --out outputs/benchmarks
+python scripts/run_calibration.py --profile smoke --out outputs/calibration-smoke
+python scripts/run_calibration.py --profile study --out outputs/calibration-study
+python scripts/run_calibration.py --profile study --bootstrap-check --out outputs/bootstrap-study
 ```
 
-`VALIDATION_REPORT.md` records the actual delivery checks, including clean-environment execution. `requirements-tested.txt` records direct package versions used for those checks; `requirements-lock.txt` records the full tested environment. The `pyproject.toml` ranges are the normal installation path; the tested lock is an optional reproducibility aid for Python 3.12, not a promise of compatibility on every operating system.
+The notebook executor clears prior outputs and starts a fresh kernel for each notebook. The socketless alternative is `python scripts/execute_notebook.py --engine inprocess`. The smoke profile uses five draws per scenario. The study uses 300, with an analytic population ATE, paired seeds, raw attempted fits, and Monte Carlo intervals. The bootstrap check uses 199 refitted draws per method and replication in the regular observational design. [Simulation protocol](docs/SIMULATION.md) · [Study summaries](reports/calibration/study/summary.csv)
 
-The delivery workspace blocks local kernel sockets. All notebook code cells were therefore executed in order in a fresh Python process using IPython, with their outputs saved; external Jupyter kernel transport could not be validated here. On a similarly restricted Unix host, `python scripts/execute_notebook.py --engine inprocess` reproduces that socketless execution. Normal laptop usage uses JupyterLab or the default kernel executor above.
+To verify an untouched delivery, run `python scripts/verify_manifest.py`. To recreate its ZIP from the reviewed file list, run `python scripts/package_project.py`.
 
-## How to navigate
+## Statistical scope
 
-```text
-app.py                 Local Streamlit dashboard
-src/causal_inference_lab/
-  study.py             Explicit data validation
-  simulation.py        Synthetic campaigns, panels, and cutoff designs
-  estimators.py        Mean difference, standardization, IPW, AIPW
-  models.py            Preprocessing and nuisance models
-  diagnostics.py       Balance, overlap, and bias scenarios
-  design.py            Power planning and assignment monitoring
-  policy.py            Frozen targeting and held-out evaluation
-  quasi.py             Restricted DiD and RDD designs
-  datasets.py          Real-data loading and checksum validation
-  evaluation.py        Monte Carlo comparisons
-  workflow.py          Shared analysis and report exports
-notebooks/             Executed learning walkthrough
-tests/                 Statistical, integration, and dashboard checks
-reports/               Reproducible saved examples and validation evidence
-docs/                  Methods, assumptions, data contract, and references
-```
+Cross-sectional analyses assume independent assignment units. The balanced-panel DiD uses one change per independent unit, the sharp RDD targets the cutoff, and the capacity-policy interval uses independent batches. Designs with interference, clustered customer outcomes, staggered adoption or adaptive stopping require additional design-specific methods. A frozen-policy interval describes sampling variation conditional on learning. Transfer to a new market or a change in prices requires separate evidence.
 
-## Practical boundaries
-
-This v1 is a transparent educational workbench, not an automatic causal-discovery or production decision system. Statistical adjustment cannot prove that all confounders were measured. Confidence intervals do not include model-design uncertainty or unspecified hidden bias. A positive estimate alone is not a rollout recommendation.
-
-The implementation assumes independent cross-sectional units. It does not implement cluster-robust cross-sectional inference, missing-data imputation, sequential testing, multiple-testing correction, instrumental variables, staggered-adoption DiD, fuzzy RDD, automated adjustment-set discovery, continuous/multi-arm treatments, or spillover models. RDD intervals are not bias corrected. Targeting uses a training-population capacity target, not a hard future-batch budget or a general constrained optimizer. Monitoring is limited to assignment integrity and diagnostics; there is no production monitoring service.
-
-The real benchmark is job training rather than a live retail campaign. The retail data are intentionally synthetic so the true effects and failure mechanisms can be inspected. Sensitive historical benchmark covariates are used for methodological comparison; the guided app does not target individuals in that dataset.
-
-See [methods](docs/METHODS.md), [project design](docs/PROJECT_GUIDE.md), [references](docs/REFERENCES.md), and [third-party notices](THIRD_PARTY_NOTICES.md). Original code and synthetic data are MIT licensed; bundled third-party data retain the source terms.
+[Analysis contracts and variable roles](docs/DATA_CONTRACT.md) · [Mathematics and diagnostics](docs/METHODS.md) · [Project guide](docs/PROJECT_GUIDE.md) · [References](docs/REFERENCES.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

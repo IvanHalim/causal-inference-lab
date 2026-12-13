@@ -1,12 +1,30 @@
-{
-  "status": "passed",
-  "code_cells": 30,
-  "total_cells": 62,
-  "executed_code_cells": 30,
-  "errors": 0,
-  "elapsed_seconds": 26.09,
-  "python": "3.12.16",
-  "engine": "inprocess",
-  "transport": null,
-  "kernel_transport_verified": false
-}
+[
+  {
+    "notebook": "Build_Causal_Inference_Lab_Step_by_Step.ipynb",
+    "status": "passed",
+    "png_outputs": 11,
+    "code_cells": 30,
+    "total_cells": 62,
+    "executed_code_cells": 30,
+    "errors": 0,
+    "elapsed_seconds": 21.96,
+    "python": "3.12.16",
+    "engine": "kernel",
+    "transport": "tcp",
+    "kernel_transport_verified": true
+  },
+  {
+    "notebook": "Decisions_and_Identification.ipynb",
+    "status": "passed",
+    "png_outputs": 1,
+    "code_cells": 12,
+    "total_cells": 25,
+    "executed_code_cells": 12,
+    "errors": 0,
+    "elapsed_seconds": 5.57,
+    "python": "3.12.16",
+    "engine": "kernel",
+    "transport": "tcp",
+    "kernel_transport_verified": true
+  }
+]

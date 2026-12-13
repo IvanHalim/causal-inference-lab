@@ -1,10 +1,12 @@
 import argparse
+import json
 from pathlib import Path
 import pandas as pd
-from .simulation import simulate_discount, FEATURES
+from .simulation import simulate_discount, discount_references, FEATURES
 from .study import Study
 from .workflow import compare_methods, export_analysis
 from .datasets import load_lalonde
+from .hillstrom import load_email_moments, email_effects, contribution_scenario
 
 
 def main(argv=None):
@@ -16,6 +18,8 @@ def main(argv=None):
     demo.add_argument("--discount", type=float, default=12)
     demo.add_argument("--outcome", choices=["profit", "purchased", "gross_sales", "net_revenue"], default="profit")
     real = sub.add_parser("lalonde", help="Analyze the bundled real-world NSW/PSID comparison.")
+    email = sub.add_parser("hillstrom", help="Recompute the randomized email ITT from verified aggregate moments.")
+    email.add_argument("--out", type=Path, default=Path("outputs/hillstrom"))
     analyze = sub.add_parser("analyze", help="Analyze a local CSV after specifying column roles.")
     analyze.add_argument("csv", type=Path)
     analyze.add_argument("--treatment", required=True)
@@ -30,13 +34,22 @@ def main(argv=None):
         p.add_argument("--clip", type=float, default=0.02)
     args = parser.parse_args(argv)
     try:
+        if args.command == "hillstrom":
+            moments, source = load_email_moments()
+            effects = email_effects(moments)
+            args.out.mkdir(parents=True, exist_ok=True)
+            effects.to_csv(args.out/"effects.csv", index=False)
+            info = dict(provenance=source, contribution_scenario=contribution_scenario(effects))
+            (args.out/"analysis.json").write_text(json.dumps(info, indent=2) + "\n")
+            print(effects.to_string(index=False))
+            return 0
         truth, known, sim = None, None, None
         if args.command == "demo":
             sim = simulate_discount(args.n, randomized=args.randomized, seed=args.seed, discount=args.discount)
             study = Study(sim.observed, "offered", args.outcome, FEATURES, "customer_id")
             known = 0.5 if args.randomized else None
-            truth_key = {"profit": "tau_profit", "purchased": "tau_purchase", "gross_sales": "tau_gross_sales"}.get(args.outcome)
-            truth = float(sim.truth[truth_key].mean()) if truth_key else None
+            references = discount_references(sim, args.outcome)
+            truth = references["sample_conditional_mean"]
             title = "Discount effectiveness · " + ("randomized" if args.randomized else "targeted assignment")
         elif args.command == "lalonde":
             study, provenance = load_lalonde()
@@ -49,8 +62,11 @@ def main(argv=None):
         if sim is not None:
             analysis.metadata["simulation"] = sim.config
             analysis.metadata["simulation_oracle_ate"] = truth
+            analysis.metadata["reference_quantities"] = references
+            analysis.metadata["population"] = "Simulated eligible customers in one campaign period"
         if args.command == "lalonde":
             analysis.metadata["provenance"] = provenance
+            analysis.metadata["population"] = "Combined NSW treated and nonexperimental PSID comparison sample"
         export_analysis(analysis, study, args.out, title=title, truth=truth)
         if sim is not None:
             sim.observed.to_csv(args.out/"observed.csv", index=False)

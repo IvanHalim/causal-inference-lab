@@ -1,0 +1,39 @@
+{
+  "provenance": {
+    "name": "Hillstrom MineThatData email experiment (2008)",
+    "source": "https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html",
+    "release": "https://github.com/maks-sh/scikit-uplift-data/releases/download/hillstrom-v1/hillstorm_no_indices.csv.gz",
+    "release_sha256": "bab6578f60db5d792f1c2372c502f029152a5249cf5ea84390f3b7f885d7234f",
+    "moments_sha256": "2060485f3e87fa34f5ac1278b153d1c7a66a0123c74d85f170f97a1f61c81944",
+    "group_sizes": {
+      "Mens E-Mail": 21307,
+      "No E-Mail": 21306,
+      "Womens E-Mail": 21387
+    },
+    "original_rows": 64000,
+    "included_rows": 42613,
+    "treatment": "Assignment to men's merchandise email versus no email",
+    "population": "Customers who purchased within the prior 12 months in this field experiment",
+    "assignment": "Three equal-probability randomized arms. Conditioning on the two named arms gives p=1/2.",
+    "window": "Two weeks from the campaign",
+    "primary_outcome": "spend, USD per assigned customer",
+    "pretreatment": [
+      "recency",
+      "history",
+      "mens",
+      "womens",
+      "zip_code",
+      "newbie",
+      "channel"
+    ],
+    "exclusions": "Women's merchandise email arm only"
+  },
+  "contribution_scenario": {
+    "margin": 0.4,
+    "contact_cost": 0.1,
+    "estimate": 0.2079308623578147,
+    "ci_low": 0.09405589302736303,
+    "ci_high": 0.3218058316882664,
+    "break_even_contact_cost": 0.3079308623578147
+  }
+}

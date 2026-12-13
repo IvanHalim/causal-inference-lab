@@ -1,0 +1,10 @@
+scenario,causal_ate,observed_law_g_formula
+randomized,1.0,1.0
+both_correct,1.0,1.0
+propensity_correct,1.0,1.0
+outcome_correct,1.0,1.0
+both_misspecified,1.0,1.0
+small_sample,1.0,1.0
+limited_overlap,1.0,1.0
+constant_effect,1.0,1.0000000000000002
+hidden_confounding,1.0,2.0311664297442675

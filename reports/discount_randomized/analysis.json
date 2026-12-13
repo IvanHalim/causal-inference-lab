@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "n": 3000,
     "treatment": "offered",
     "outcome": "profit",
@@ -17,9 +17,13 @@
     "bootstrap": 199,
     "clip": 0.02,
     "assignment": "Known probability supplied",
-    "selected_data_sha256": "91565d4c5ad34b1f192629ec8df4399a2dc36f441ba365406146b9fdf0a55365",
-    "balance_propensities": "Out-of-fold (the IPW point estimator uses a full-sample propensity fit)",
-    "causal_question": "Effect of assignment (1 vs 0) on the selected outcome per eligible unit.",
+    "selected_data_sha256": "75e75e3a1f61d86baf79f216b9945cb67089eaae4871a893ac95fb91bc85061d",
+    "balance_propensities": "Known design probabilities",
+    "causal_question": "ATE of offered=1 versus 0 on profit per eligible unit.",
+    "population": "Simulated eligible customers in one campaign period",
+    "identification": "Known randomized assignment probabilities, consistency, positive probability in both arms, no interference.",
+    "uncertainty": "95% independent-unit sampling intervals. Residual confounding and extrapolation bias are outside these intervals.",
+    "design_probability": 0.5,
     "simulation": {
       "n": 3000,
       "randomized": true,
@@ -30,7 +34,12 @@
       "hidden_confounding": 0.0,
       "overlap_strength": 1.0
     },
-    "simulation_oracle_ate": -1.0243131854564875
+    "simulation_oracle_ate": -1.0243131854564875,
+    "reference_quantities": {
+      "population_quadrature": -0.9867439744433565,
+      "sample_conditional_mean": -1.0243131854564875,
+      "realized_sample_effect": -1.0751849221290029
+    }
   },
   "estimates": [
     {
@@ -41,10 +50,10 @@
       "ci_high": -0.13173988427749728,
       "p_value": 0.026069349166641234,
       "n": 3000,
-      "estimand": "ATE under randomization",
+      "estimand": "Assignment ATE",
       "confidence_level": 0.95,
       "warnings": [
-        "For observational assignment this is an association, not an adjusted causal effect."
+        "A raw arm contrast identifies the ATE under constant-probability randomization, consistency and no interference. Targeted assignment or randomization probabilities varying with X can change the arm composition."
       ],
       "details": {
         "interval": "Welch t",
@@ -55,10 +64,10 @@
     },
     {
       "method": "Outcome regression",
-      "estimate": -0.7573466093427518,
-      "standard_error": 0.47827902939239597,
-      "ci_low": -1.7745401478632112,
-      "ci_high": 0.2268741720267647,
+      "estimate": -0.757346609342752,
+      "standard_error": 0.47827902939239575,
+      "ci_low": -1.7745401478632128,
+      "ci_high": 0.22687417202676272,
       "p_value": null,
       "n": 3000,
       "estimand": "ATE",
@@ -78,9 +87,9 @@
     {
       "method": "IPW (H\u00e1jek)",
       "estimate": -1.1044886164186059,
-      "standard_error": 0.5067433188684284,
+      "standard_error": 0.5067433188684283,
       "ci_low": -2.1612299889471833,
-      "ci_high": -0.08975895278484645,
+      "ci_high": -0.0897589527848473,
       "p_value": null,
       "n": 3000,
       "estimand": "ATE",
@@ -97,6 +106,51 @@
           "max_weight": 2.0,
           "ess_control": 1497.0,
           "ess_treated": 1503.0,
+          "arms": {
+            "control": {
+              "n": 1497,
+              "p05": 0.5,
+              "median": 0.5,
+              "p95": 0.5,
+              "top_1pct_weight_share": 0.01002004008016032,
+              "outside_other_arm_range": 0
+            },
+            "treated": {
+              "n": 1503,
+              "p05": 0.5,
+              "median": 0.5,
+              "p95": 0.5,
+              "top_1pct_weight_share": 0.010645375914836993,
+              "outside_other_arm_range": 0
+            }
+          },
+          "support_counts": [
+            {
+              "raw_propensity": "[0,.05]",
+              "control": 0,
+              "treated": 0
+            },
+            {
+              "raw_propensity": "(.05,.25]",
+              "control": 0,
+              "treated": 0
+            },
+            {
+              "raw_propensity": "(.25,.75]",
+              "control": 1497,
+              "treated": 1503
+            },
+            {
+              "raw_propensity": "(.75,.95]",
+              "control": 0,
+              "treated": 0
+            },
+            {
+              "raw_propensity": "(.95,1]",
+              "control": 0,
+              "treated": 0
+            }
+          ],
           "warnings": []
         },
         "known_propensity": true,
@@ -108,11 +162,11 @@
     },
     {
       "method": "Cross-fitted AIPW",
-      "estimate": -0.7767135262370656,
+      "estimate": -0.7767135262370657,
       "standard_error": 0.45598253792573046,
       "ci_low": -1.6704228781506667,
-      "ci_high": 0.11699582567653544,
-      "p_value": 0.08849616152881568,
+      "ci_high": 0.11699582567653533,
+      "p_value": 0.08849616152881563,
       "n": 3000,
       "estimand": "ATE",
       "confidence_level": 0.95,
@@ -133,6 +187,51 @@
           "max_weight": 2.0,
           "ess_control": 1497.0,
           "ess_treated": 1503.0,
+          "arms": {
+            "control": {
+              "n": 1497,
+              "p05": 0.5,
+              "median": 0.5,
+              "p95": 0.5,
+              "top_1pct_weight_share": 0.01002004008016032,
+              "outside_other_arm_range": 0
+            },
+            "treated": {
+              "n": 1503,
+              "p05": 0.5,
+              "median": 0.5,
+              "p95": 0.5,
+              "top_1pct_weight_share": 0.010645375914836993,
+              "outside_other_arm_range": 0
+            }
+          },
+          "support_counts": [
+            {
+              "raw_propensity": "[0,.05]",
+              "control": 0,
+              "treated": 0
+            },
+            {
+              "raw_propensity": "(.05,.25]",
+              "control": 0,
+              "treated": 0
+            },
+            {
+              "raw_propensity": "(.25,.75]",
+              "control": 1497,
+              "treated": 1503
+            },
+            {
+              "raw_propensity": "(.75,.95]",
+              "control": 0,
+              "treated": 0
+            },
+            {
+              "raw_propensity": "(.95,1]",
+              "control": 0,
+              "treated": 0
+            }
+          ],
           "warnings": []
         }
       }
@@ -146,8 +245,247 @@
     "max_weight": 2.0,
     "ess_control": 1497.0,
     "ess_treated": 1503.0,
+    "arms": {
+      "control": {
+        "n": 1497,
+        "p05": 0.5,
+        "median": 0.5,
+        "p95": 0.5,
+        "top_1pct_weight_share": 0.01002004008016032,
+        "outside_other_arm_range": 0
+      },
+      "treated": {
+        "n": 1503,
+        "p05": 0.5,
+        "median": 0.5,
+        "p95": 0.5,
+        "top_1pct_weight_share": 0.010645375914836993,
+        "outside_other_arm_range": 0
+      }
+    },
+    "support_counts": [
+      {
+        "raw_propensity": "[0,.05]",
+        "control": 0,
+        "treated": 0
+      },
+      {
+        "raw_propensity": "(.05,.25]",
+        "control": 0,
+        "treated": 0
+      },
+      {
+        "raw_propensity": "(.25,.75]",
+        "control": 1497,
+        "treated": 1503
+      },
+      {
+        "raw_propensity": "(.75,.95]",
+        "control": 0,
+        "treated": 0
+      },
+      {
+        "raw_propensity": "(.95,1]",
+        "control": 0,
+        "treated": 0
+      }
+    ],
     "warnings": []
   },
+  "weight_sensitivity": [
+    {
+      "operation": "clip",
+      "cutoff": 0.0,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.0,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.005,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.005,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.02,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.02,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.05,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.05,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "clip",
+      "cutoff": 0.1,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "all eligible",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    },
+    {
+      "operation": "trim",
+      "cutoff": 0.1,
+      "retained": 3000,
+      "treated": 1503,
+      "control": 1497,
+      "target": "within fitted support band",
+      "status": "ok",
+      "aipw": -0.7767135262370657,
+      "oof_hajek": -1.1044886164186059,
+      "changed_weights": 0,
+      "ess_control": 1497.0,
+      "ess_treated": 1503.0
+    }
+  ],
+  "hidden_bias": [],
+  "support_profile": [
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "log_prior_spend",
+      "mean_or_proportion": 4.183410114795676
+    },
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "prior_visits",
+      "mean_or_proportion": 3.993
+    },
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "loyal",
+      "mean_or_proportion": 0.4686666666666667
+    },
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "price_sensitive",
+      "mean_or_proportion": 0.4723333333333333
+    },
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "channel_app",
+      "mean_or_proportion": 0.444
+    },
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "channel_store",
+      "mean_or_proportion": 0.2
+    },
+    {
+      "region": ".10 to .90",
+      "control": 1497,
+      "treated": 1503,
+      "feature": "channel_web",
+      "mean_or_proportion": 0.356
+    }
+  ],
   "balance": [
     {
       "feature": "log_prior_spend",

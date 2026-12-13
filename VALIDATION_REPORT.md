@@ -1,4 +1,6 @@
-# Validation report — Causal Inference Lab v1.0.0
+# Historical validation report — Causal Inference Lab v1.0.0
+
+> This is the original v1.0.0 record for commit `efbaa97`. Paths, test counts, host limitations and results below describe that release. Current outputs are in `reports/`. For the independent baseline reproduction and the current release, see [IMPROVEMENT_REPORT.md](IMPROVEMENT_REPORT.md).
 
 Validation date: **2026-12-02**. This report records executed checks; it does not assume a previous implementation was complete.
 

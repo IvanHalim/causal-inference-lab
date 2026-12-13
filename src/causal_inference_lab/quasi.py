@@ -43,17 +43,37 @@ def difference_in_differences(data, *, unit="unit", time="time", group="group",
     return result
 
 
-def pretrend_placebo(data, *, unit="unit", time="time", group="group", outcome="outcome", intervention_time=3):
+def pretrend_placebo(data, *, unit="unit", time="time", group="group", outcome="outcome", intervention_time=3, alpha=0.05):
     d = _panel(data, unit, time, group, outcome)
     times = sorted(t for t in d[time].unique() if t < intervention_time)
     if len(times) < 2:
         raise ValueError("At least two pre periods are required for a placebo comparison.")
     result = difference_in_differences(d[d[time].isin(times[-2:])], unit=unit, time=time,
-                                      group=group, outcome=outcome, intervention_time=times[-1])
+                                      group=group, outcome=outcome, intervention_time=times[-1], alpha=alpha)
     result.method = "Pretrend placebo (last two pre periods)"
     result.estimand = "Pretreatment differential change"
-    result.warnings.append("A nonsignificant placebo does not establish parallel trends; it may have low power.")
+    result.warnings = ["Descriptive contrast of unit-level changes between the last two pre-periods.",
+                       "A nonsignificant placebo can reflect low power. A post-adoption trend break can occur even with identical pretrends."]
     return result
+
+
+def did_trend_sensitivity(data, slopes, *, unit="unit", time="time", group="group",
+                          outcome="outcome", intervention_time=3, alpha=0.05):
+    """ATT scenarios if untreated treated-minus-control means drift by delta per time unit."""
+    d = _panel(data, unit, time, group, outcome)
+    times = d[time].unique()
+    if not pd.api.types.is_numeric_dtype(times) or not np.isfinite(times).all():
+        raise ValueError("Trend sensitivity needs finite numeric times with meaningful spacing.")
+    estimate = difference_in_differences(d, unit=unit, time=time, group=group, outcome=outcome,
+                                         intervention_time=intervention_time, alpha=alpha)
+    distance = times[times >= intervention_time].mean() - times[times < intervention_time].mean()
+    slopes = np.asarray(slopes, dtype=float)
+    if slopes.ndim != 1 or not len(slopes) or not np.isfinite(slopes).all():
+        raise ValueError("Supply a finite vector of assumed differential untreated slopes.")
+    bias = slopes*distance
+    return pd.DataFrame({"untreated_slope_gap": slopes, "time_gap": distance, "assumed_bias": bias,
+                         "att": estimate.estimate-bias, "ci_low": estimate.ci_low-bias,
+                         "ci_high": estimate.ci_high-bias})
 
 
 def regression_discontinuity(data, *, running="score", outcome="outcome", cutoff=0.0,
@@ -68,6 +88,8 @@ def regression_discontinuity(data, *, running="score", outcome="outcome", cutoff
         raise ValueError("RDD requires numeric running variable and outcome.") from exc
     if not np.isfinite(x).all() or not np.isfinite(y).all():
         raise ValueError("RDD inputs must be finite with no missing values.")
+    if treatment in (running, outcome):
+        raise ValueError("Use distinct treatment, running variable and outcome columns.")
     if treatment is not None:
         if treatment not in data or not np.array_equal(data[treatment].to_numpy(), (x >= 0).astype(int)):
             raise ValueError("Sharp RDD requires treatment exactly at or above the cutoff.")
@@ -91,7 +113,7 @@ def regression_discontinuity(data, *, running="score", outcome="outcome", cutoff
     covariance = bread@((z.T*adjusted**2)@z)@bread
     return normal_result("Sharp local linear RDD", beta[1], np.sqrt(covariance[1, 1]), len(x),
                          alpha=alpha, estimand="Local treatment effect at cutoff",
-                         warnings=["Requires continuity of untreated potential outcomes, no precise manipulation, and no other discontinuous intervention.",
+                         warnings=["Requires continuity of both potential-outcome means, no precise manipulation, and no other discontinuous intervention.",
                                    "HC3 interval at a fixed bandwidth; no bias correction or automatic bandwidth selection. Compare bandwidths."],
                          details={"interval": "Local WLS HC3 normal (not bias corrected)",
                                   "bandwidth": bandwidth, "cutoff": cutoff,

@@ -1,0 +1,23 @@
+{
+  "profile": "study",
+  "replications_per_scenario": 300,
+  "seed_start": 8200,
+  "population_ate": 1.0,
+  "confidence_level": 0.95,
+  "folds": 3,
+  "clip": 0.02,
+  "bootstrap_draws": 199,
+  "bootstrap_seed": "SeedSequence([data_seed, 1]).generate_state(1)[0]",
+  "scenarios": [
+    {
+      "name": "both_correct",
+      "n": 800,
+      "outcome_curve": 0.0,
+      "assignment_curve": 0.0,
+      "concentration": 1.0,
+      "heterogeneity": 0.8,
+      "hidden": 0.0,
+      "randomized": false
+    }
+  ]
+}

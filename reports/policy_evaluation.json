@@ -28,6 +28,51 @@
         "max_weight": 2.0,
         "ess_control": 994.0,
         "ess_treated": 1006.0,
+        "arms": {
+          "control": {
+            "n": 994,
+            "p05": 0.5,
+            "median": 0.5,
+            "p95": 0.5,
+            "top_1pct_weight_share": 0.01006036217303823,
+            "outside_other_arm_range": 0
+          },
+          "treated": {
+            "n": 1006,
+            "p05": 0.5,
+            "median": 0.5,
+            "p95": 0.5,
+            "top_1pct_weight_share": 0.010934393638170975,
+            "outside_other_arm_range": 0
+          }
+        },
+        "support_counts": [
+          {
+            "raw_propensity": "[0,.05]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.05,.25]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.25,.75]",
+            "control": 994,
+            "treated": 1006
+          },
+          {
+            "raw_propensity": "(.75,.95]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.95,1]",
+            "control": 0,
+            "treated": 0
+          }
+        ],
         "warnings": []
       }
     }
@@ -61,17 +106,62 @@
         "max_weight": 2.0,
         "ess_control": 994.0,
         "ess_treated": 1006.0,
+        "arms": {
+          "control": {
+            "n": 994,
+            "p05": 0.5,
+            "median": 0.5,
+            "p95": 0.5,
+            "top_1pct_weight_share": 0.01006036217303823,
+            "outside_other_arm_range": 0
+          },
+          "treated": {
+            "n": 1006,
+            "p05": 0.5,
+            "median": 0.5,
+            "p95": 0.5,
+            "top_1pct_weight_share": 0.010934393638170975,
+            "outside_other_arm_range": 0
+          }
+        },
+        "support_counts": [
+          {
+            "raw_propensity": "[0,.05]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.05,.25]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.25,.75]",
+            "control": 994,
+            "treated": 1006
+          },
+          {
+            "raw_propensity": "(.75,.95]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.95,1]",
+            "control": 0,
+            "treated": 0
+          }
+        ],
         "warnings": []
       }
     }
   },
   {
     "method": "Held-out policy: learned",
-    "estimate": 0.7027449490910158,
+    "estimate": 0.7027449490910157,
     "standard_error": 0.3192839839906383,
-    "ci_low": 0.07695983962890152,
+    "ci_low": 0.0769598396289014,
     "ci_high": 1.32853005855313,
-    "p_value": 0.027735824215512912,
+    "p_value": 0.027735824215512964,
     "n": 2000,
     "estimand": "Incremental outcome per eligible unit vs treat nobody",
     "confidence_level": 0.95,
@@ -94,6 +184,51 @@
         "max_weight": 2.0,
         "ess_control": 994.0,
         "ess_treated": 1006.0,
+        "arms": {
+          "control": {
+            "n": 994,
+            "p05": 0.5,
+            "median": 0.5,
+            "p95": 0.5,
+            "top_1pct_weight_share": 0.01006036217303823,
+            "outside_other_arm_range": 0
+          },
+          "treated": {
+            "n": 1006,
+            "p05": 0.5,
+            "median": 0.5,
+            "p95": 0.5,
+            "top_1pct_weight_share": 0.010934393638170975,
+            "outside_other_arm_range": 0
+          }
+        },
+        "support_counts": [
+          {
+            "raw_propensity": "[0,.05]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.05,.25]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.25,.75]",
+            "control": 994,
+            "treated": 1006
+          },
+          {
+            "raw_propensity": "(.75,.95]",
+            "control": 0,
+            "treated": 0
+          },
+          {
+            "raw_propensity": "(.95,1]",
+            "control": 0,
+            "treated": 0
+          }
+        ],
         "warnings": []
       }
     }

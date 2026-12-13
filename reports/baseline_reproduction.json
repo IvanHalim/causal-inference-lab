@@ -1,0 +1,33 @@
+{
+  "git_commit": "efbaa97db21fba0201b1bd81ddfce759252b7b18",
+  "local_date": "2026-12-06",
+  "python": "3.12.16",
+  "manifest_entries_verified": 71,
+  "baseline_tests": {
+    "tests": "72",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "14.281"
+  },
+  "baseline_notebook_rerun": {
+    "status": "passed",
+    "code_cells": 30,
+    "total_cells": 62,
+    "executed_code_cells": 30,
+    "errors": 0,
+    "elapsed_seconds": 73.46,
+    "python": "3.12.16",
+    "engine": "inprocess",
+    "transport": null,
+    "kernel_transport_verified": false
+  },
+  "absolute_max_difference_from_saved_numeric_outputs": {
+    "discount_targeted": 3.774758283725532e-15,
+    "discount_randomized": 1.9984014443252818e-15,
+    "lalonde": 1.4779288903810084e-11,
+    "policy_evaluation": 1.1102230246251565e-16,
+    "quasi_examples": 3.2862601528904634e-14,
+    "campaign_benchmark_raw": 2.1760371282653068e-13
+  }
+}

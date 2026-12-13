@@ -5,27 +5,36 @@ from scipy import stats
 from sklearn.model_selection import StratifiedKFold
 from .results import Estimate, score_result, validate_alpha
 from .study import Study
-from .models import fit_tlearner, propensity_model, probabilities, validate_clip
+from .models import fit_tlearner, propensity_model, probabilities, validate_clip, bounded_propensity
 from .diagnostics import overlap_summary
 
 ASSUMPTIONS = "Causal interpretation requires consistency, no interference, exchangeability given selected pretreatment covariates, and positivity."
 
 
 def difference_in_means(study, *, alpha=0.05):
-    """Welch interval; causal ATE interpretation requires randomized assignment."""
-    validate_alpha(alpha)
+    """Treated minus control with independent-unit Welch uncertainty."""
     y1, y0 = study.y[study.a == 1], study.y[study.a == 0]
-    v1, v0 = y1.var(ddof=1)/len(y1), y0.var(ddof=1)/len(y0)
+    return welch_from_moments(len(y1), y1.mean(), y1.var(ddof=1), len(y0), y0.mean(), y0.var(ddof=1), alpha=alpha)
+
+
+def welch_from_moments(n1, mean1, variance1, n0, mean0, variance0, *, alpha=0.05):
+    """Same comparison from arm sizes, means, and unbiased sample variances."""
+    validate_alpha(alpha)
+    if min(n0, n1) < 2 or any(int(n) != n for n in (n0, n1)):
+        raise ValueError("Each arm needs at least two independent observations.")
+    if not np.isfinite([mean0, mean1, variance0, variance1]).all() or min(variance0, variance1) < 0:
+        raise ValueError("Supply finite means and nonnegative variances.")
+    v1, v0 = variance1/n1, variance0/n0
     se = np.sqrt(v1+v0)
-    estimate = float(y1.mean()-y0.mean())
-    df = (v1+v0)**2/(v1*v1/(len(y1)-1)+v0*v0/(len(y0)-1)) if se else np.inf
+    estimate = float(mean1-mean0)
+    df = (v1+v0)**2/(v1*v1/(n1-1)+v0*v0/(n0-1)) if se else np.inf
     q = stats.t.ppf(1-alpha/2, df)
     p = float(2*stats.t.sf(abs(estimate/se), df)) if se else float(estimate == 0)
     return Estimate("Unadjusted difference", estimate, float(se), float(estimate-q*se),
-                    float(estimate+q*se), p, study.n, "ATE under randomization", 1-alpha,
-                    ["For observational assignment this is an association, not an adjusted causal effect."],
+                    float(estimate+q*se), p, int(n1+n0), "Marginal difference (ATE under constant randomization)", 1-alpha,
+                    ["A raw arm contrast identifies the ATE under constant-probability randomization, consistency and no interference. Targeted assignment or randomization probabilities varying with X can change the arm composition."],
                     {"interval": "Welch t", "degrees_of_freedom": float(df) if np.isfinite(df) else None,
-                     "n_control": len(y0), "n_treated": len(y1)})
+                     "n_control": int(n0), "n_treated": int(n1)})
 
 
 @dataclass
@@ -69,7 +78,7 @@ def aipw_scores(y, a, propensity, mu0, mu1, *, clip=0.02):
         raise ValueError("AIPW inputs must be finite.")
     if not np.isin(a, [0, 1]).all() or np.any((e < 0) | (e > 1)):
         raise ValueError("Treatment must be binary and propensities in [0,1].")
-    e = np.clip(e, clip, 1-clip)
+    e = bounded_propensity(e, clip)
     return m1-m0 + a*(y-m1)/e - (1-a)*(y-m0)/(1-e)
 
 
@@ -77,6 +86,10 @@ def aipw(study, *, folds=5, learner="linear", seed=42, clip=0.02, alpha=0.05,
          known_propensity=None):
     predictions = fit_nuisances(study, folds=folds, learner=learner, seed=seed,
                                 known_propensity=known_propensity)
+    return _aipw_result(study, predictions, folds, learner, clip, alpha, known_propensity)
+
+
+def _aipw_result(study, predictions, folds, learner, clip, alpha, known_propensity):
     diagnostics = overlap_summary(study.a, predictions.propensity, clip=clip)
     scores = aipw_scores(study.y, study.a, predictions.propensity, predictions.mu0, predictions.mu1, clip=clip)
     result = score_result("Cross-fitted AIPW", scores, alpha=alpha,
@@ -137,12 +150,14 @@ def ipw(study, *, bootstrap=199, seed=42, clip=0.02, alpha=0.05, known_propensit
         if known is not None:
             return known if ix is None else known[ix]
         return propensity_model(s.x).fit(s.x, s.a).predict_proba(s.x)[:, 1]
-    def statistic(s, ix):
-        e = np.clip(prop(s, ix), clip, 1-clip)
+    def contrast(s, raw):
+        e = bounded_propensity(raw, clip)
         return np.average(s.y[s.a == 1], weights=1/e[s.a == 1]) - np.average(s.y[s.a == 0], weights=1/(1-e[s.a == 0]))
+    def statistic(s, ix):
+        return contrast(s, prop(s, ix))
     raw = prop(study, None)
     diagnostics = overlap_summary(study.a, raw, clip=clip)
     return _bootstrap(study, statistic, repetitions=bootstrap, seed=seed, alpha=alpha,
-                      method="IPW (Hájek)", point=statistic(study, None),
+                      method="IPW (Hájek)", point=contrast(study, raw),
                       warnings=[ASSUMPTIONS, *diagnostics["warnings"]],
                       details={"overlap": diagnostics, "known_propensity": known is not None})
